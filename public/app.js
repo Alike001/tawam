@@ -6,6 +6,15 @@
   const START_CASH = 10000;
   const DEFAULT_RULES = { dir: "both", firstOnly: false, maxAgeH: 6, sizePct: 2, sl: 8, tp: 0, maxOpen: 8 };
   const POLL_MS = 60 * 1000;
+  const svg = (d) => `<svg class="ic" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
+  const ICON = {
+    clock: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/><path d="M3 4v4h4"/>'),
+    bell: svg('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10 20a2 2 0 0 0 4 0"/>'),
+    bellOff: svg('<path d="M6 8a6 6 0 0 1 9.5-4.9M18 8c0 7 3 8 3 8H9"/><path d="M10 20a2 2 0 0 0 4 0"/><path d="M3 3l18 18"/>'),
+    filter: svg('<path d="M3 5h18l-7 8v6l-4-2v-4z"/>'),
+    shield: svg('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'),
+    refresh: svg('<path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/>'),
+  };
 
   let S = load();
   let teamData = null; // /api/team: today's pick, bench, race
@@ -40,20 +49,22 @@
 
   /* ---------- Rules ---------- */
   const RULES = [
-    { k: "dir", q: "Which trades?", why: "Shorts made money while the market fell this autumn. Longs-only would have lost.", opts: [["both", "Longs and shorts"], ["long", "Longs only"], ["short", "Shorts only"]] },
-    { k: "maxAgeH", q: "Skip calls older than", why: "Centaur found copying within 6 hours lost 1.2% at 30 days, and copying 6 to 24 hours late lost 3.2%.", opts: [[1, "1 hour"], [6, "6 hours"], [24, "24 hours"], [72, "3 days"]] },
-    { k: "firstOnly", q: "Only copy first calls?", why: "A first call means no other tracked trader made the same call in the 24 hours before.", opts: [[false, "Copy all"], [true, "First calls only"]] },
-    { k: "sizePct", q: "Size of each trade", why: "Share of your balance put into each trade. Small sizes survive losing streaks.", opts: [[1, "1%"], [2, "2%"], [5, "5%"], [10, "10%"]] },
-    { k: "sl", q: "Stop loss", why: "Close a trade when it’s down this much.", opts: [[5, "5%"], [8, "8%"], [15, "15%"], [0, "None"]] },
-    { k: "tp", q: "Take profit", why: "Close a trade when it’s up this much. “None” rides until the trader exits.", opts: [[0, "None"], [10, "10%"], [20, "20%"], [50, "50%"]] },
-    { k: "maxOpen", q: "Most trades open at once", why: "Stops the bot piling into one busy day.", opts: [[5, "5"], [8, "8"], [15, "15"]] },
+    { k: "dir", g: "copy", q: "Which trades?", why: "Shorts made money while the market fell this autumn. Longs-only would have lost.", opts: [["both", "Longs and shorts"], ["long", "Longs only"], ["short", "Shorts only"]] },
+    { k: "maxAgeH", g: "copy", q: "Skip calls older than", why: "Centaur found copying within 6 hours lost 1.2% at 30 days, and copying 6 to 24 hours late lost 3.2%.", opts: [[1, "1 hour"], [6, "6 hours"], [24, "24 hours"], [72, "3 days"]] },
+    { k: "firstOnly", g: "copy", q: "Only copy first calls?", why: "A first call means no other tracked trader made the same call in the 24 hours before.", opts: [[false, "Copy all"], [true, "First calls only"]] },
+    { k: "sizePct", g: "risk", q: "Size of each trade", why: "Share of your balance put into each trade. Small sizes survive losing streaks.", opts: [[1, "1%"], [2, "2%"], [5, "5%"], [10, "10%"]] },
+    { k: "sl", g: "risk", q: "Stop loss", why: "Close a trade when it’s down this much.", opts: [[5, "5%"], [8, "8%"], [15, "15%"], [0, "None"]] },
+    { k: "tp", g: "risk", q: "Take profit", why: "Close a trade when it’s up this much. “None” rides until the trader exits.", opts: [[0, "None"], [10, "10%"], [20, "20%"], [50, "50%"]] },
+    { k: "maxOpen", g: "risk", q: "Most trades open at once", why: "Stops the bot piling into one busy day.", opts: [[5, "5"], [8, "8"], [15, "15"]] },
   ];
   function rulesForm(el, machineEl) {
-    el.innerHTML = RULES.map(
-      (r) => `<div class="rule"><div class="q">${esc(r.q)}</div><p class="why">${esc(r.why)}</p><div class="seg" data-k="${r.k}">${r.opts
+    const one = (r) => `<div class="rule"><div class="q">${esc(r.q)}</div><p class="why">${esc(r.why)}</p><div class="seg" data-k="${r.k}">${r.opts
         .map(([v, l]) => `<button type="button" data-v='${JSON.stringify(v)}' aria-pressed="${S.rules[r.k] === v}">${esc(l)}</button>`)
-        .join("")}</div></div>`
-    ).join("");
+        .join("")}</div></div>`;
+    const group = (g, title, sub, icon) => `<fieldset class="rgroup"><legend>${icon}<span><b>${title}</b><span>${sub}</span></span></legend>${RULES.filter((r) => r.g === g).map(one).join("")}</fieldset>`;
+    el.innerHTML =
+      group("copy", "What to copy", "Which of your team’s calls the bot takes", ICON.filter) +
+      group("risk", "Risk per trade", "How much it puts in, and when it gets out", ICON.shield);
     el.onclick = (e) => {
       const b = e.target.closest("button[data-v]");
       if (!b) return;
@@ -72,32 +83,57 @@
 
   /* ---------- Time machine ---------- */
   let machineSeq = 0;
+  const replayCache = new Map();
+  const replayUrl = (r) => `/api/replay?ids=${S.team.join(",")}&dir=${r.dir}&first=${r.firstOnly ? 1 : 0}&sl=${r.sl}&tp=${r.tp}&size=${r.sizePct}&days=60`;
+  function replay(r) {
+    const u = replayUrl(r);
+    if (!replayCache.has(u)) replayCache.set(u, get(u).catch((e) => { replayCache.delete(u); throw e; }));
+    return replayCache.get(u);
+  }
+  // Quietly fetch what every one-click change would show, so the next click is instant.
+  let prefetching = false;
+  async function prefetch() {
+    if (prefetching) return;
+    prefetching = true;
+    try {
+      for (const rule of RULES) for (const [v] of rule.opts) {
+        if (rule.k === "maxAgeH" || rule.k === "maxOpen") continue; // these don't change the replay
+        const r = { ...S.rules, [rule.k]: v };
+        if (!replayCache.has(replayUrl(r))) await replay(r).catch(() => {});
+      }
+    } finally { prefetching = false; }
+  }
   async function machine(el) {
     if (!el) return;
     const seq = ++machineSeq;
-    el.classList.add("loading");
-    if (!el.innerHTML) el.innerHTML = `<h3>⏱ Time machine</h3><div class="skeleton" style="height:180px;margin-top:10px"></div>`;
-    const r = S.rules;
+    const u = replayUrl(S.rules);
+    const ready = replayCache.has(u);
+    if (!el.innerHTML) el.innerHTML = `<h3>${ICON.clock} Time machine</h3><div class="skeleton" style="height:180px;margin-top:10px"></div>`;
+    if (!ready) { el.classList.add("loading"); const h = el.querySelector("h3"); if (h) h.innerHTML = `${ICON.clock} Time machine <span class="upd">Updating…</span>`; }
     try {
-      const d = await get(`/api/replay?ids=${S.team.join(",")}&dir=${r.dir}&first=${r.firstOnly ? 1 : 0}&sl=${r.sl}&tp=${r.tp}&size=${r.sizePct}&days=60`);
+      const [d, def] = await Promise.all([replay(S.rules), replay({ ...DEFAULT_RULES, maxAgeH: S.rules.maxAgeH, maxOpen: S.rules.maxOpen })]);
       if (seq !== machineSeq) return;
+      const isDef = replayUrl(S.rules) === replayUrl({ ...DEFAULT_RULES, maxAgeH: S.rules.maxAgeH, maxOpen: S.rules.maxOpen });
+      const diff = Math.round((d.change - def.change) * 10) / 10;
       el.classList.remove("loading");
-      el.innerHTML = `<h3>⏱ Time machine</h3>
-        <p class="small muted" style="margin:0">If your bot had run these rules on this team for the last 60 days:</p>
+      el.innerHTML = `<h3>${ICON.clock} Time machine</h3>
+        <p class="small muted" style="margin:0">Your rules on this team, replayed on their real calls from the last 60 days:</p>
         <div class="big ${signed(d.change)}">${usd(d.end, 0)}</div>
-        <div class="small ${signed(d.change)}" style="margin-bottom:6px"><b>${pct(d.change)}</b> <span class="muted">from $10,000</span></div>
+        <div class="small" style="margin-bottom:6px"><b class="${signed(d.change)}">${pct(d.change)}</b> <span class="muted">from $10,000</span>
+          <span class="vs">${isDef ? "Recommended rules" : `${diff >= 0 ? "▲" : "▼"} ${Math.abs(diff)} pts vs recommended`}</span></div>
         <div class="chart" id="${el.id}Chart"></div>
         <div class="row"><span>Trades copied</span><b>${d.trades}</b></div>
         <div class="row"><span>Won</span><b>${d.winRate ?? "–"}%</b></div>
         <div class="row"><span>Worst drop</span><b class="r">${d.worstDrop}%</b></div>
         <div class="row"><span>Stopped out / hit target</span><b>${d.stops} / ${d.targets}</b></div>
         ${d.best[0] ? `<div class="row"><span>Best trade</span><b class="g">${esc(d.best[0].symbol)} ${esc(d.best[0].d)} · ${usd(d.best[0].pnl, 0)}</b></div>` : ""}
-        <p class="fine">Real Centaur trades, held 7 days or until your stop/target. This team was picked on the same 90 days, so treat this as a best case. The fair test is the race on the home page.</p>`;
+        <p class="fine">Held 7 days or until your stop/target. This team was picked on the same 90 days, so read it as a best case. The fair test is the <a href="/#robust">7-way race</a>.</p>`;
       spark($(`#${el.id}Chart`), d.curve, 10000);
       const hint = $("#obHint");
       if (hint && !$("#ob").hidden) hint.innerHTML = `Last 60 days with these rules: <b class="${signed(d.change)}">${pct(d.change)}</b>`;
+      prefetch();
     } catch (e) {
-      if (seq === machineSeq) { el.classList.remove("loading"); el.innerHTML = `<h3>⏱ Time machine</h3><p class="small r">${esc(e.message)}</p>`; }
+      if (seq === machineSeq) { el.classList.remove("loading"); el.innerHTML = `<h3>${ICON.clock} Time machine</h3><p class="small r">${esc(e.message)}</p>`; }
     }
   }
 
@@ -197,13 +233,20 @@
   }
 
   // Guided live setup: network -> wallet -> funds -> trading key.
-  async function liveSetup(el, onDone) {
+  async function liveSetup(el, onDone, note) {
     const net = S.net;
     const hasWallet = !!S.wallet;
-    let bal = null;
+    let bal = null, ws = [];
+    try { await loadHl(); } catch {}
     if (hasWallet) {
-      try { await loadHl(); bal = (await hl.account(net, S.wallet)).equity; } catch { bal = null; }
+      try { bal = (await hl.account(net, S.wallet)).equity; } catch { bal = null; }
+    } else if (hl) {
+      ws = await hl.wallets();
     }
+    const short = (a) => `${a.slice(0, 6)}…${a.slice(-4)}`;
+    const walletBtns = ws.length
+      ? `<p>Pick your wallet. Tawam only reads your address.</p><div class="wallets">${ws.map((w) => `<button class="btn ghost sm" data-lv="connect" data-w="${esc(w.id)}">${w.icon ? `<img src="${esc(w.icon)}" alt="">` : ""}${esc(w.name)}</button>`).join("")}</div>`
+      : `<p>MetaMask, Rabby or any browser wallet. Tawam only reads your address.</p><div class="btns"><button class="btn sm" data-lv="connect">Connect wallet</button></div>`;
     const funded = bal != null && bal > 0;
     const keyOk = liveReady();
     const cls = (done, now) => (done ? "done" : now ? "now" : "wait");
@@ -213,24 +256,34 @@
       ${net === "mainnet" ? `<div class="warn" style="margin-top:10px">Real money. Copying traders can lose money. Start with a small amount.</div>` : ""}
       <ol class="lsteps">
         <li class="${cls(hasWallet, !hasWallet)}"><span class="n">${hasWallet ? "✓" : 1}</span><div><h4>Connect your wallet</h4>
-          ${hasWallet ? `<p>Connected: <span class="mono">${esc(S.wallet.slice(0, 6))}…${esc(S.wallet.slice(-4))}</span> · <button class="link small" data-lv="disconnect">use another</button></p>` : `<p>MetaMask, Rabby or any browser wallet. Tawam only reads your address.</p><div class="btns"><button class="btn sm" data-lv="connect">Connect wallet</button></div>`}</div></li>
+          ${hasWallet ? `<p>Connected: <span class="mono">${esc(short(S.wallet))}</span> · <button class="link small" data-lv="disconnect">use another wallet</button></p>` : walletBtns}</div></li>
         <li class="${cls(funded, hasWallet && !funded)}"><span class="n">${funded ? "✓" : 2}</span><div><h4>Have USDC on Hyperliquid ${net}</h4>
           ${funded ? `<p>Balance: <b>${usd(bal, 2)}</b></p>` : hasWallet ? (net === "testnet"
-            ? `<p>Balance: <b>${bal == null ? "unknown" : usd(bal, 2)}</b>. Hyperliquid only accepts a trading key from a funded account.</p><p>Claim free test USDC from the <a href="${appUrl}/drip" target="_blank" rel="noopener">testnet faucet ↗</a>. Hyperliquid only gives it to addresses that have used mainnet once. If yours hasn’t, use Practice or Mainnet.</p><div class="btns"><button class="btn sm" data-lv="recheck">I’ve got funds, check again</button></div>`
-            : `<p>Balance: <b>${bal == null ? "unknown" : usd(bal, 2)}</b>. Deposit USDC on <a href="${appUrl}" target="_blank" rel="noopener">Hyperliquid ↗</a> (each trade needs at least $10).</p><div class="btns"><button class="btn sm" data-lv="recheck">I’ve deposited, check again</button></div>`) : `<p>We’ll check your balance after you connect.</p>`}</div></li>
+            ? `<p>Balance of <span class="mono">${esc(short(S.wallet))}</span> on testnet: <b>${bal == null ? "unknown" : usd(bal, 2)}</b>. Hyperliquid only accepts a trading key from a funded account.</p>
+               <ol class="how"><li>Open the <a href="${appUrl}/drip" target="_blank" rel="noopener">testnet faucet ↗</a> and connect <b>this same address</b> (${esc(short(S.wallet))}).</li><li>Press <b>Claim 1,000 mock USDC</b>.</li><li>If it says the user “does not exist on mainnet”, Hyperliquid wants this address to have deposited on mainnet once (minimum 5 USDC). Do that, or switch to <b>Mainnet</b> above, or keep using Practice.</li></ol>
+               <div class="btns"><button class="btn sm" data-lv="recheck">I’ve claimed it, check again</button></div>`
+            : `<p>Balance of <span class="mono">${esc(short(S.wallet))}</span> on mainnet: <b>${bal == null ? "unknown" : usd(bal, 2)}</b>.</p>
+               <ol class="how"><li>Open <a href="${appUrl}" target="_blank" rel="noopener">Hyperliquid ↗</a> with <b>this same address</b>.</li><li>Press <b>Deposit</b> and send USDC from Arbitrum (at least 5 USDC; each trade needs $10, so $15+ is best).</li><li>Come back and check again.</li></ol>
+               <div class="btns"><button class="btn sm" data-lv="recheck">I’ve deposited, check again</button></div>`) : `<p>We’ll check your balance after you connect.</p>`}</div></li>
         <li class="${cls(keyOk, funded && !keyOk)}"><span class="n">${keyOk ? "✓" : 3}</span><div><h4>Approve a trading key</h4>
           ${keyOk ? `<p>Approved. It can place and close trades, but it can’t withdraw. It stays in this browser.</p>` : `<p>One signature in your wallet, no gas. The key can trade but can’t withdraw, and you can revoke it on Hyperliquid any time.</p><div class="btns"><button class="btn sm" data-lv="approve" ${funded ? "" : "disabled"}>Approve trading key</button></div>`}</div></li>
       </ol>
-      <p class="small" id="lvMsg" style="margin:10px 0 0"></p>`;
+      <p class="small ${note?.cls || ""}" id="lvMsg" style="margin:10px 0 0">${esc(note?.text || "")}</p>`;
     el.onclick = async (e) => {
       const b = e.target.closest("[data-net],[data-lv]");
       if (!b) return;
       const msg = (t, c = "muted") => { const m = el.querySelector("#lvMsg"); if (m) { m.className = `small ${c}`; m.textContent = t; } };
       try {
         if (b.dataset.net) { S.net = b.dataset.net; save(); await liveSetup(el, onDone); return onDone?.(); }
-        if (b.dataset.lv === "connect") { msg("Opening your wallet…"); await loadHl(); S.wallet = await hl.connect(); save(); log("live", `Wallet connected ${S.wallet.slice(0, 6)}…`); return liveSetup(el, onDone); }
+        if (b.dataset.lv === "connect") { msg("Opening your wallet… approve the connection there."); await loadHl(); S.wallet = await hl.connect(b.dataset.w); save(); log("live", `Wallet connected ${S.wallet.slice(0, 6)}…`); return liveSetup(el, onDone); }
         if (b.dataset.lv === "disconnect") { S.wallet = null; S.agentOk = false; save(); return liveSetup(el, onDone); }
-        if (b.dataset.lv === "recheck") { msg("Checking Hyperliquid…"); return liveSetup(el, onDone); }
+        if (b.dataset.lv === "recheck") {
+          b.disabled = true; b.textContent = "Checking Hyperliquid…";
+          let eq = null;
+          try { eq = (await hl.account(S.net, S.wallet)).equity; } catch {}
+          const note = eq > 0 ? { text: `✓ Found ${usd(eq, 2)}. Now approve the trading key.`, cls: "g" } : { text: `Checked just now: still ${eq == null ? "no account" : usd(eq || 0, 2)} on ${S.net} for ${S.wallet.slice(0, 6)}…${S.wallet.slice(-4)}. Is it the same address you funded on Hyperliquid?`, cls: "r" };
+          return liveSetup(el, onDone, note);
+        }
         if (b.dataset.lv === "approve") {
           msg("Sign the approval in your wallet…");
           await loadHl();
@@ -274,14 +327,12 @@
     save(); renderTop();
   }
   function shareTeam(stats) {
-    const names = S.team.map((id) => card(id)).filter(Boolean).map((t) => (t.platform === "X" && t.handle ? `@${t.handle}` : t.name));
-    const r = teamData?.race;
+    const names = S.team.map((id) => card(id)).filter(Boolean).filter((t) => t.platform === "X" && t.handle).map((t) => `@${t.handle}`).slice(0, 4);
     const lines = [
-      `My trading team, picked from ${teamData?.traders || "340+"} traders on X and Telegram with @centaur_io data:`,
-      names.slice(0, 8).join(" "),
+      `My copy-trading team, picked with @centaur_io data:`,
+      `${names.join(" ")}${S.team.length > names.length ? ` +${S.team.length - names.length} more` : ""}`,
       stats ? `${stats.winRate}% of their ${stats.trades} trades won in 90 days (everyone: ${stats.everyoneWin}%).` : "",
-      r ? `Leaderboard stars turned $1,000 into $${r.stars.equity.end} in 6 weeks. A Tawam team: $${r.team.equity.end}.` : "",
-      "Build yours:",
+      `Build yours:`,
     ].filter(Boolean);
     window.open(`https://x.com/intent/post?text=${encodeURIComponent(lines.join("\n"))}&url=${encodeURIComponent(location.origin)}`, "_blank", "noopener");
   }
@@ -370,14 +421,23 @@
       const eq = paperEquity(), ch = eq - START_CASH;
       $("#equity").textContent = usd(eq, 2);
       $("#pnl").innerHTML = `<span class="${signed(ch)}">${ch >= 0 ? "+" : "−"}${usd(Math.abs(ch), 2)} (${pct((ch / START_CASH) * 100, 2)})</span> <span class="muted">since you started</span>`;
-      spark($("#spark"), [...S.eqHist, [Date.now(), eq]], START_CASH);
+      if (S.eqHist.length >= 2) spark($("#spark"), [...S.eqHist, [Date.now(), eq]], START_CASH);
+      else $("#spark").innerHTML = `<span class="spark-empty">Your balance chart starts with your first trade</span>`;
     }
     $("#botDot").className = `dot${S.bot.on ? "" : " off"}`;
     $("#botText").textContent = S.bot.on ? "Bot is running" : "Bot is paused";
     $("#botBtn").textContent = S.bot.on ? "Pause bot" : "Start bot";
     $("#botBtn").className = S.bot.on ? "btn sm stop" : "btn sm go";
     $("#botSub").textContent = lastCheck ? botSub() : "Checking your team’s calls…";
-    $("#alertBtn").textContent = S.alerts ? "🔔 Alerts on" : "🔔 Alerts off";
+    $("#alertBtn").innerHTML = S.alerts ? `${ICON.bell} Alerts on` : `${ICON.bellOff} Alerts off`;
+    $("#checkNow").innerHTML = `${ICON.refresh} Check now`;
+    const faces = S.team.map(card).filter(Boolean);
+    $("#botFaces").innerHTML = faces.slice(0, 5).map((t) => window.T.avatar(t, "av")).join("") + (faces.length > 5 ? `<span class="more">+${faces.length - 5}</span>` : "");
+    const closed = S.paper.closed, won = closed.filter((c) => c.pnl > 0).length;
+    const stat = (n, l) => `<div><b>${n}</b><span>${l}</span></div>`;
+    $("#acctStats").innerHTML = S.mode === "live"
+      ? stat(live?.positions?.length || 0, "open on Hyperliquid") + stat((S.liveLog || []).length, "orders by Tawam") + stat(esc(S.net), "network")
+      : stat(S.paper.open.length, "open trades") + stat(closed.length, "closed") + stat(closed.length ? `${Math.round((won / closed.length) * 100)}%` : "–", "won");
     $("#alertBtn").setAttribute("aria-pressed", !!S.alerts);
     $("#cPos").textContent = S.mode === "live" ? live?.positions?.length || 0 : S.paper.open.length;
   }
@@ -438,7 +498,14 @@
     $("#pfReset").innerHTML = `<button class="link small" id="paperReset">Reset practice money to $10,000</button>`;
   }
 
+  function renderLast() {
+    const el = $("#botLast");
+    if (!el) return;
+    const l = S.log[0];
+    el.innerHTML = l ? `<span class="muted">Latest ·</span> ${esc(l.text)} <button class="link small" data-tab="activity">Bot log</button>` : "";
+  }
   function renderLog() {
+    renderLast();
     const icon = { check: "↻", copy: "+", close: "✓", skip: "–", err: "!", live: "⚡", rule: "⚙", start: "▶" };
     const t = (ms) => new Date(ms).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
     $("#log").innerHTML = S.log.length

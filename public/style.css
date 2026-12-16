@@ -150,3 +150,19 @@ footer p { margin: 0 0 8px; }
   .lede { font-size: 17px; }
 }
 @media (prefers-reduced-motion: reduce) { .bar i { animation: none; width: 100%; opacity: .4; } }
+.chip .tag { display: inline; color: var(--ink2, #48443a); }
+.chip.short .tag, .chip.long .tag { font-size: 11.5px; }
+.picks:empty { display: none; }
+.picks { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 12px; }
+.picks h4 { margin: 0 0 8px; font: 700 14px var(--sans); text-transform: uppercase; letter-spacing: .06em; color: var(--ink2); }
+.pick { display: flex; align-items: center; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.pick img, .pick .ph { width: 24px; height: 24px; border-radius: 50%; background: var(--line); }
+.pick b { min-width: 56px; }
+.pick .dir { display: inline-flex; border: 1.5px solid var(--line); border-radius: 10px; overflow: hidden; margin-left: auto; }
+.pick .dir button { min-height: 40px; padding: 0 12px; border: 0; background: var(--paper); font: 600 14px var(--sans); color: var(--ink2); cursor: pointer; }
+.pick .dir button + button { border-left: 1.5px solid var(--line); }
+.pick .dir button[data-d="long"][aria-pressed="true"] { background: var(--g); color: #fff; }
+.pick .dir button[data-d="short"][aria-pressed="true"] { background: var(--r); color: #fff; }
+.pick .x { min-width: 40px; min-height: 40px; border: 0; background: none; font-size: 16px; color: var(--ink2); cursor: pointer; border-radius: 8px; }
+.pick .x:hover { background: var(--line); }
+@media (max-width: 480px) { .pick .dir { margin-left: 0; order: 3; width: 100%; } .pick .dir button { flex: 1; } .pick .x { margin-left: auto; } }

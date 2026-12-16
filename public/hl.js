@@ -26,11 +26,23 @@ async function post(net, path, body) {
 export const info = (net, body) => post(net, "/info", body);
 
 /* ---------- wallet ---------- */
+// Every installed wallet announces itself (EIP-6963), so the user picks one instead of whichever extension grabbed window.ethereum.
+const found = new Map();
+window.addEventListener("eip6963:announceProvider", (e) => found.set(e.detail.info.rdns, e.detail));
+window.dispatchEvent(new Event("eip6963:requestProvider"));
+export async function wallets() {
+  window.dispatchEvent(new Event("eip6963:requestProvider"));
+  await new Promise((r) => setTimeout(r, 250));
+  return [...found.values()].map((w) => ({ id: w.info.rdns, name: w.info.name, icon: w.info.icon }));
+}
 function eth() {
+  const pick = found.get(localStorage.getItem("tawam.walletId"));
+  if (pick) return pick.provider;
   if (!window.ethereum) throw new Error("No browser wallet found. Install MetaMask or Rabby, or use Practice mode.");
   return window.ethereum;
 }
-export async function connect() {
+export async function connect(walletId) {
+  if (walletId) localStorage.setItem("tawam.walletId", walletId);
   const [a] = await eth().request({ method: "eth_requestAccounts" });
   if (!a) throw new Error("No account selected.");
   return a.toLowerCase();

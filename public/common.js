@@ -166,7 +166,10 @@
     if (!pts || pts.length < 2) { el.innerHTML = ""; return; }
     const W = 260, H = 56;
     const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]).concat(base ?? []);
-    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs);
+    // Never zoom in past ±1% of the start, so a few cents don't look like a crash.
+    const pad = base ? base * 0.01 : 0;
+    const y0 = Math.min(...ys, base != null ? base - pad : Infinity), y1 = Math.max(...ys, base != null ? base + pad : -Infinity);
     const X = (x) => ((x - x0) / (x1 - x0 || 1)) * (W - 4) + 2, Y = (y) => H - 3 - ((y - y0) / (y1 - y0 || 1)) * (H - 6);
     const up = pts.at(-1)[1] >= (base ?? pts[0][1]);
     const d = pts.map((p, i) => `${i ? "L" : "M"}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join("");

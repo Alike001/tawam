@@ -14,13 +14,23 @@
     const k = known.get(t) || {};
     const dir = picks.get(t);
     const img = k.logo ? `<img src="${esc(k.logo)}" alt="" loading="lazy" width="22" height="22">` : `<span class="ph"></span>`;
-    const tag = dir === "long" ? "↑ Long" : dir === "short" ? "↓ Short" : "";
+    const tag = dir === "long" ? "▲ Bought" : dir === "short" ? "▼ Bet it falls" : "+";
     const label = `${t}${k.name && k.name !== t ? `, ${k.name}` : ""}: ${dir ? `you are ${dir}` : "not picked"}`;
     return `<button type="button" class="chip ${dir || ""}" data-t="${esc(t)}" aria-label="${esc(label)}">${img}<span>${esc(t)}</span><span class="tag">${tag}</span></button>`;
   }
 
   function renderChips() {
     $("#chips").innerHTML = order.map(chipHTML).join("");
+    $("#picks").innerHTML = picks.size
+      ? `<h4>Your picks</h4>` + [...picks].map(([t, d]) => {
+          const k = known.get(t) || {};
+          const img = k.logo ? `<img src="${esc(k.logo)}" alt="" width="24" height="24">` : `<span class="ph"></span>`;
+          return `<div class="pick">${img}<b>${esc(t)}</b><div class="dir" role="group" aria-label="${esc(t)}: what did you do?">
+            <button type="button" data-p="${esc(t)}" data-d="long" aria-pressed="${d === "long"}">▲ I bought it</button>
+            <button type="button" data-p="${esc(t)}" data-d="short" aria-pressed="${d === "short"}">▼ I bet it falls</button></div>
+            <button type="button" class="x" data-p="${esc(t)}" data-d="" aria-label="Remove ${esc(t)}">✕</button></div>`;
+        }).join("")
+      : "";
     const n = picks.size;
     $("#goBtn").disabled = n === 0;
     $("#goBtn").textContent = n ? `Find my twin (${n})` : "Find my twin";
@@ -37,10 +47,16 @@
     const b = e.target.closest(".chip");
     if (!b) return;
     const t = b.dataset.t;
-    const cur = picks.get(t);
-    if (!cur) picks.set(t, "long");
-    else if (cur === "long") picks.set(t, "short");
-    else picks.delete(t);
+    if (picks.has(t)) picks.delete(t);
+    else picks.set(t, "long");
+    renderChips();
+  });
+
+  $("#picks").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-p]");
+    if (!b) return;
+    if (b.dataset.d) picks.set(b.dataset.p, b.dataset.d);
+    else picks.delete(b.dataset.p);
     renderChips();
   });
 

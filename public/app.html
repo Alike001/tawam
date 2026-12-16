@@ -25,7 +25,7 @@
   <!-- ========== Onboarding ========== -->
   <div id="ob" hidden>
     <div class="ob">
-      <div class="progress" aria-hidden="true"><i></i><i></i><i></i></div>
+      <ol class="progress" aria-label="Set-up progress"><li><i></i><span>1 · Your team</span></li><li><i></i><span>2 · Your rules</span></li><li><i></i><span>3 · Run it</span></li></ol>
 
       <div data-step="1">
         <span class="eyebrow">Step 1 of 3 · Pick traders</span>
@@ -79,14 +79,16 @@
           <div><div class="v" id="equity">$10,000</div><div class="d" id="pnl"></div></div>
           <div id="spark" class="spark" aria-hidden="true"></div>
         </div>
+        <div class="acct-stats" id="acctStats"></div>
       </div>
       <div class="card bot">
-        <div class="bot-head"><span class="dot" id="botDot"></span><b id="botText">Bot is running</b></div>
-        <p class="small" id="botSub" style="margin:4px 0 12px">Checking your team’s calls…</p>
+        <div class="bot-head"><span class="dot" id="botDot"></span><b id="botText">Bot is running</b><button class="faces" id="botFaces" data-tab="team" aria-label="See your team"></button></div>
+        <p class="small" id="botSub" style="margin:4px 0 0">Checking your team’s calls…</p>
+        <p class="bot-last" id="botLast"></p>
         <div class="bot-acts">
           <button class="btn sm" id="botBtn">Pause bot</button>
           <button class="btn ghost sm" id="checkNow">Check now</button>
-          <button class="btn ghost sm" id="alertBtn" aria-pressed="false">🔔 Alerts off</button>
+          <button class="btn ghost sm" id="alertBtn" aria-pressed="false">Alerts off</button>
         </div>
       </div>
     </div>

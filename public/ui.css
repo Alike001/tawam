@@ -296,3 +296,57 @@ details.more[open] summary::after { content: "–"; }
 .lsteps .btns { display: flex; gap: 8px; flex-wrap: wrap; }
 html:has(#ob:not([hidden])) { scroll-padding-bottom: 110px; }
 @media (max-width: 440px) { .tabs { gap: 0; } .tabs button { padding: 0 7px; font-size: 14.5px; } .tabs .cnt { margin-left: 4px; } }
+.wallets { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.wallets .btn { gap: 8px; }
+.wallets img { width: 20px; height: 20px; border-radius: 5px; }
+ol.how { margin: 8px 0 4px; padding-left: 20px; font-size: 14.5px; line-height: 1.55; }
+ol.how li { margin: 3px 0; }
+.machine .upd { font: 600 12px var(--sans); color: var(--ink3, #7a7466); margin-left: 6px; letter-spacing: 0; }
+.tabs { overflow-y: hidden; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+
+/* ---------- Design pass: grouped rules, labelled progress, richer dashboard ---------- */
+body { font-variant-numeric: tabular-nums; }
+.ic { flex: none; vertical-align: -4px; }
+ol.progress { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 0 0 22px; }
+ol.progress li { display: grid; gap: 7px; }
+ol.progress span { font: 600 13px/1 var(--sans); color: var(--mute); }
+ol.progress li:has(i.on) span { color: var(--ink); }
+.rgroup { border: 1.5px solid var(--line); border-radius: var(--radius); background: var(--card); padding: 4px 20px 6px; margin: 0 0 16px; min-width: 0; }
+.rgroup legend { display: flex; align-items: center; gap: 12px; padding: 0 8px; margin-left: -8px; }
+.rgroup legend .ic { width: 36px; height: 36px; padding: 8px; border-radius: 10px; background: var(--ink); color: var(--paper); }
+.rgroup legend > span { display: grid; line-height: 1.25; }
+.rgroup legend b { font: 700 19px var(--serif); }
+.rgroup legend span span { font-size: 13.5px; color: var(--ink2); }
+.rgroup .rule:last-child { border-bottom: 0; }
+.machine { box-shadow: 0 10px 30px -18px rgba(21,19,14,.45); }
+.machine h3 .ic { color: var(--g); }
+.machine .vs { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: var(--paper2); font: 650 12px var(--sans); color: var(--ink2); }
+.acct-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--line); }
+.acct-stats div { display: grid; gap: 2px; }
+.acct-stats b { font: 700 20px/1.1 var(--serif); }
+.acct-stats span { font-size: 13px; color: var(--ink2); }
+.spark-empty { font-size: 13px; color: var(--mute); max-width: 180px; text-align: right; display: block; }
+.card.bot { display: flex; flex-direction: column; justify-content: space-between; }
+.bot-head .faces { margin-left: auto; display: inline-flex; align-items: center; padding: 2px; border: 0; background: none; cursor: pointer; border-radius: 999px; min-height: 36px; }
+.faces .av { width: 30px; height: 30px; border: 2px solid var(--card); margin-left: -9px; background: var(--paper2); }
+.faces .av:first-child { margin-left: 0; }
+.faces .more { margin-left: 4px; font: 650 12.5px var(--sans); color: var(--ink2); }
+.bot-head .dot { width: 10px; height: 10px; }
+.btn:active { transform: scale(.97); }
+.seg button { transition: background .15s ease, color .15s ease, border-color .15s ease; }
+.seg button:hover:not([aria-pressed="true"]) { border-color: var(--ink2); }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+@media (max-width: 480px) { ol.progress span { font-size: 11.5px; } .rgroup { padding: 4px 14px 6px; } }
+.card.bot { justify-content: flex-start; }
+.bot-acts { margin-top: auto; }
+.bot-last { font-size: 14px; margin: 12px 0 14px; padding: 10px 12px; border-radius: 10px; background: var(--paper); line-height: 1.45; }
+.bot-last:empty { display: none; }
+.rgroup legend { float: left; width: 100%; padding: 16px 0 4px; margin: 0; }
+.rgroup legend + * { clear: both; }
+.shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+.shots figure { margin: 0; }
+.shots img { width: 100%; height: auto; border-radius: var(--radius); border: 1.5px solid var(--ink); box-shadow: 0 14px 30px -20px rgba(21,19,14,.5); background: var(--card); }
+.shots figcaption { font-size: 15px; color: var(--ink2); margin-top: 10px; line-height: 1.45; }
+.shots figcaption b { color: var(--ink); }
+@media (max-width: 860px) { .shots { grid-template-columns: 1fr; } }
