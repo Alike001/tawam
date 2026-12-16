@@ -51,6 +51,15 @@ The market fell over these weeks, so every group lost money. **One split can be 
 
 The live numbers on the landing page update as new trades are scored. Tawam won't promise profit. It shows that the selection rule matters, on data nobody could cherry-pick.
 
+## How Tawam meets the judging criteria
+
+| Criterion | How Tawam meets it |
+|---|---|
+| **Centaur data drives it** | Every decision comes from Centaur positions and track records: who joins the team (7-day fixed returns, first calls, bet overlap), which calls the bot copies, the race, the time machine, and the source post behind each call. Without Centaur there is no product. |
+| **Originality, creativity, reach** | Other copy tools rank by returns, the exact method Centaur showed fails. Tawam picks a *team* the way Centaur's research says works, and proves it out of sample, seven ways, live. It also ships the **trading twin and nemesis** finder Centaur's team asked for on X. Shareable: "Share my team on X" and shareable twin results. |
+| **Works end to end** | Live at https://tawam.vercel.app on real Centaur data (6,000+ positions, 340+ traders), refreshed every 20 minutes. Practice mode needs nothing; live mode places real Hyperliquid orders. |
+| **Docs and demo** | This README (run it in 10 minutes, no dependencies), MDX docs at [/docs.html](https://tawam.vercel.app/docs.html), an open JSON API, and a demo video. |
+
 ## What you can do (judge walkthrough, about 3 minutes)
 
 | Do this | You'll see |
@@ -89,6 +98,24 @@ All of this is in [`api/_engine.js`](api/_engine.js):
 3. **First calls:** a trade is a *first call* if no other tracked trader opened the same asset and direction in the 24 hours before. Otherwise it's a *copy of* whoever did. Ranking adds a bonus for first-call rate.
 4. **Independence:** walking down the ranking, a trader joins only if their bets (asset + direction) overlap less than 25% with every teammate's. This is the "superteam" rule from Centaur's study.
 5. **Race:** pick on the first half of the window, score on the second half, and compare with the top average returns ("leaderboard stars") and with everyone. Then repeat at six other split points (`robust()`), so one lucky split can't carry the result.
+
+## Trading twin and nemesis
+
+At [/twin.html](https://tawam.vercel.app/twin.html), tap the assets you hold (long or short). Tawam compares your book with every live position from 300+ tracked traders and shows:
+
+- **Your twin:** the verified trader whose open positions match yours most.
+- **Your nemesis:** the one betting the opposite way, so you know who you're fading.
+- **A stress test:** for each of your positions, how many proven traders are with you and against you.
+
+This answers a request from Centaur's own team on X: [Alissa Clausius found her "trading twin" by hand](https://x.com/clausikami/status/2131347390665826681) and asked for someone to build it properly; Tony Cotzias asked for the nemesis.
+
+## Why Hyperliquid
+
+- **The challenge names it.** Centaur's challenge page lists Hyperliquid among the venues to build on, and its example flow is *pick traders → set rules → run it*, which needs somewhere to run.
+- **It lists what Centaur's traders trade.** About 235 crypto perps plus 150+ stocks and commodities (HIP-3, e.g. `xyz:NVDA`), so almost every call has a market.
+- **No sign-up or KYC.** A wallet is enough, which matches Tawam's "no login" design.
+- **Keys that can't withdraw.** Hyperliquid's API wallets ("trading keys") can trade but not move funds, so the bot can run safely from the browser.
+- **Open API with CORS.** Orders go straight from the user's browser to Hyperliquid. Tawam's server never touches keys or money.
 
 ## Live trading, safely
 
@@ -160,6 +187,14 @@ dev.js             local server running the same handlers as Vercel
 - Hyperliquid testnet only accepts a trading key from a funded account, and its faucet only funds addresses that have used mainnet. Without that, use practice mode or a small mainnet deposit.
 
 **Not financial advice.** Tawam shows what public traders did and how those calls performed. Past results don't promise future ones. Start in practice mode.
+
+## Tech stack
+
+Vanilla HTML, CSS and JavaScript (no framework, no build step), Vercel serverless functions in Node (no npm dependencies), Centaur API v2, Hyperliquid API. Browser-side signing uses `@noble/curves`, `@noble/hashes` and `@msgpack/msgpack` loaded from esm.sh only in live mode. Docs are MDX files rendered with `marked`.
+
+## License
+
+[MIT](LICENSE). Fork it, build on it.
 
 ---
 
