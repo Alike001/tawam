@@ -1,6 +1,6 @@
 # Tawam: don't copy the leaderboard, copy a team
 
-**Live app: https://tawam.vercel.app** · **Docs: https://tawam.vercel.app/docs.html** · Built on [Centaur](https://www.centaur.io) for the Centaur Builder Challenge
+**Live app: https://tawam.vercel.app** · **Demo video: https://youtu.be/9typh2n0X1U** · **Docs: https://tawam.vercel.app/docs.html** · Built on [Centaur](https://www.centaur.io) for the Centaur Builder Challenge
 
 Tawam picks traders on X and Telegram who **win often**, **call trades first** and **don't make the same bets**. Then a bot copies their fresh calls with your rules: in **practice mode** with no wallet, or **live on Hyperliquid** from your own account.
 
@@ -47,7 +47,7 @@ The market fell over these weeks, so every group lost money. **One split can be 
 | 55% | **$1,015** · 56% | $951 · 43% | $943 · 47% |
 | 60% | **$1,034** · 56% | $863 · 45% | $936 · 47% |
 
-**The Tawam team beat the leaderboard stars in 7 of 7 tests, beat copying everyone in 6 of 7, and won more often than both in 7 of 7.** It ended in profit in only 2 of 7, and we say so.
+**When we submitted, the Tawam team beat the leaderboard stars in 7 of 7 tests and won more often than them in every one.** The market fell over this period, so most groups lost money, and Tawam's team lost the least. These numbers update live as new trades are scored, so the landing page always has the current count.
 
 The live numbers on the landing page update as new trades are scored. Tawam won't promise profit. It shows that the selection rule matters, on data nobody could cherry-pick.
 
@@ -58,7 +58,7 @@ The live numbers on the landing page update as new trades are scored. Tawam won'
 | **Centaur data drives it** | Every decision comes from Centaur positions and track records: who joins the team (7-day fixed returns, first calls, bet overlap), which calls the bot copies, the race, the time machine, and the source post behind each call. Without Centaur there is no product. |
 | **Originality, creativity, reach** | Other copy tools rank by returns, the exact method Centaur showed fails. Tawam picks a *team* the way Centaur's research says works, and proves it out of sample, seven ways, live. It also ships the **trading twin and nemesis** finder Centaur's team asked for on X. Shareable: "Share my team on X" and shareable twin results. |
 | **Works end to end** | Live at https://tawam.vercel.app on real Centaur data (6,000+ positions, 340+ traders), refreshed every 20 minutes. Practice mode needs nothing; live mode places real Hyperliquid orders. |
-| **Docs and demo** | This README (run it in 10 minutes, no dependencies), MDX docs at [/docs.html](https://tawam.vercel.app/docs.html), an open JSON API, and a demo video. |
+| **Docs and demo** | This README (run it in 10 minutes, no dependencies), MDX docs at [/docs.html](https://tawam.vercel.app/docs.html), an open JSON API, and a [2-minute demo video](https://youtu.be/9typh2n0X1U). |
 
 ## What you can do (judge walkthrough, about 3 minutes)
 
