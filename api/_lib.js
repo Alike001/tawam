@@ -12,7 +12,7 @@ const OPEN_TTL_MS = 5 * 60 * 1000;
 
 const cache = new Map();
 
-async function api(path, params = {}) {
+export async function api(path, params = {}) {
   if (!KEY) throw new Error("CENTAUR_API_KEY is not set");
   const qs = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) {
@@ -31,7 +31,7 @@ async function api(path, params = {}) {
   return body.data;
 }
 
-async function cached(key, ttl, fn) {
+export async function cached(key, ttl, fn) {
   const hit = cache.get(key);
   if (hit && Date.now() - hit.t < ttl) return hit.v;
   const v = await fn();
@@ -39,7 +39,7 @@ async function cached(key, ttl, fn) {
   return v;
 }
 
-const chunk = (arr, n) => {
+export const chunk = (arr, n) => {
   const out = [];
   for (let i = 0; i < arr.length; i += n) out.push(arr.slice(i, i + n));
   return out;
@@ -96,7 +96,7 @@ export async function assetsById(ids) {
   return out;
 }
 
-async function statsById(ids) {
+export async function statsById(ids) {
   const out = new Map();
   for (const part of chunk([...new Set(ids)], 150)) {
     const d = await api("/traders/stats", { traderIds: part });
@@ -105,7 +105,7 @@ async function statsById(ids) {
   return out;
 }
 
-async function tradersById(ids) {
+export async function tradersById(ids) {
   const out = new Map();
   for (const part of chunk([...new Set(ids)], 150)) {
     const d = await api("/traders", { traderIds: part, limit: 200 });
@@ -119,7 +119,7 @@ export async function searchTraders(q) {
   return d.results.map(person);
 }
 
-function record(stats) {
+export function record(stats) {
   const p = stats?.summary?.timeBasedPerformances?.["30D"];
   if (!p || !p.positionsCount) return { verified: false, trades: 0 };
   return {
@@ -131,7 +131,7 @@ function record(stats) {
   };
 }
 
-function person(t) {
+export function person(t) {
   if (!t) return null;
   const s = t.source || {};
   return {
@@ -161,10 +161,10 @@ function plain(s) {
     .trim();
 }
 
-const round = (n) => (n === null || n === undefined ? null : Math.round(n * 10) / 10);
+export const round = (n) => (n === null || n === undefined ? null : Math.round(n * 10) / 10);
 
 // The post that opened each position: position -> open event -> source message.
-async function proofForPositions(positionIds) {
+export async function proofForPositions(positionIds) {
   const out = new Map();
   if (!positionIds.length) return out;
   const firstMsg = new Map();
@@ -399,7 +399,7 @@ export function send(res, status, body, cacheSeconds = 0) {
   res.statusCode = status;
   res.setHeader("content-type", "application/json; charset=utf-8");
   res.setHeader("access-control-allow-origin", "*");
-  if (cacheSeconds) res.setHeader("cache-control", `public, s-maxage=${cacheSeconds}, stale-while-revalidate=300`);
+  if (cacheSeconds) res.setHeader("cache-control", `public, s-maxage=${cacheSeconds}, stale-while-revalidate=3600`);
   res.end(JSON.stringify(body));
 }
 

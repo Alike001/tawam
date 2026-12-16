@@ -16,6 +16,9 @@ const routes = {
   "/api/match": (await import("./api/match.js")).default,
   "/api/popular": (await import("./api/popular.js")).default,
   "/api/traders": (await import("./api/traders.js")).default,
+  "/api/team": (await import("./api/team.js")).default,
+  "/api/signals": (await import("./api/signals.js")).default,
+  "/api/prices": (await import("./api/prices.js")).default,
 };
 const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".json": "application/json" };
 const PORT = Number(process.env.PORT || 3000);

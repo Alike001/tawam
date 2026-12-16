@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tawam: find your trading twin on X</title>
+<meta name="description" content="Tap what you hold. See the verified trader on X who trades like you, and the one betting against you. Built on Centaur.">
+<meta property="og:title" content="Tawam: who on X trades like you?">
+<meta property="og:description" content="Your trading twin, your nemesis, and whether the stronger traders are on your side. Live data from Centaur.">
+<meta name="theme-color" content="#f6f3ec">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="/" aria-label="Tawam home">Tawam</a>
+  <nav><a href="/app.html">Copy a team</a><a href="#how">How it works</a></nav>
+</header>
+
+<main>
+  <section class="hero" id="start">
+    <h1>Who on X trades like you?</h1>
+    <p class="lede">Tap what you hold. We check every live position from <b id="statTraders">300+</b> tracked traders on X and Telegram, then show you <span class="g">your twin</span>, the trader who holds the same trades, and <span class="r">your nemesis</span>, the one betting against you.</p>
+
+    <div class="picker" id="picker">
+      <div class="step"><span class="num">1</span> Tap what you hold</div>
+      <p class="hint">Tap once if you <b class="g">bought it</b> (long). Tap again if you <b class="r">bet it falls</b> (short). A third tap removes it.</p>
+      <div class="chips" id="chips" aria-live="polite"><span class="muted">Loading what traders hold right now…</span></div>
+
+      <form class="add" id="addForm" autocomplete="off">
+        <label for="addInput" class="sr">Add another ticker</label>
+        <input id="addInput" placeholder="Not here? Type a ticker, e.g. AAPL" maxlength="15" autocapitalize="characters">
+        <button type="submit" class="btn ghost">Add</button>
+      </form>
+
+      <div class="examples">
+        <span class="muted">Or try:</span>
+        <button class="link" data-ex="BTC:long,ETH:long,SOL:long">Crypto believer</button>
+        <button class="link" data-ex="NVDA:long,TSLA:long,SP500:long">US tech bull</button>
+        <button class="link" data-ex="BTC:short,SP500:short,GOLD:long">Bear with gold</button>
+        <button class="link" id="traderModeBtn">A famous trader's book</button>
+      </div>
+
+      <form class="add trader" id="traderForm" hidden autocomplete="off">
+        <label for="traderInput" class="sr">Trader name or handle</label>
+        <input id="traderInput" placeholder="Trader name or @handle, e.g. Ansem">
+        <div class="suggest" id="traderSuggest"></div>
+      </form>
+    </div>
+
+    <div class="go" id="goBar">
+      <button class="btn primary" id="goBtn" disabled>Find my twin</button>
+      <span class="picked" id="pickedLine">Nothing picked yet</span>
+    </div>
+  </section>
+
+  <section class="loading" id="loading" hidden aria-live="polite">
+    <div class="bar"><i></i></div>
+    <p id="loadingText">Reading live positions…</p>
+  </section>
+
+  <section class="error" id="error" hidden role="alert"></section>
+
+  <section class="results" id="results" hidden></section>
+
+  <section class="how" id="how">
+    <h2>How it works</h2>
+    <ol class="how-steps">
+      <li><b>Centaur reads the posts.</b> Hundreds of vetted traders post their trades on X and Telegram. Centaur turns each post into a real position: the asset, long or short, the price at that minute, and a link to the post.</li>
+      <li><b>We compare their books with yours.</b> Your twin holds the most of your trades on the same side. Your nemesis holds the most of them on the opposite side.</li>
+      <li><b>We check who is actually good.</b> Every trader's record is their win rate on trades checked 30 days after they opened them, losing trades included. With fewer than 10 checked trades we say "not enough trades yet" instead of guessing.</li>
+    </ol>
+
+    <h2 class="why-h">Why this matters</h2>
+    <div class="why">
+      <p><b>−6.5%</b> is the average 30-day return on coins after 180 big crypto influencers tweeted about them, across about 36,000 tweets. Prices pop on the day, then fall. <a href="https://link.springer.com/article/10.1007/s11142-024-09838-4" target="_blank" rel="noopener">Review of Accounting Studies, 2024</a></p>
+      <p><b>56%</b> of finance influencers lose their followers money, and they have <i>more</i> followers than the skilled ones. So follower count tells you nothing, and knowing who is on the other side of your trade matters. <a href="https://afajof.org/management/viewp.php?n=119896" target="_blank" rel="noopener">Journal of Finance</a></p>
+    </div>
+  </section>
+
+  <section class="api" id="api">
+    <h2>For builders and agents</h2>
+    <p>Everything on this page comes from one open endpoint. Point your bot or agent at it:</p>
+    <pre><code>GET /api/match?p=BTC:long,NVDA:long,TSLA:short
+GET /api/match?trader=578        # a tracked trader's own book
+GET /api/popular                 # most-held assets right now</code></pre>
+    <p class="muted">Source on <a href="https://github.com/Alike001/tawam" target="_blank" rel="noopener">GitHub</a>. Runs in about 10 minutes with your own free Centaur key.</p>
+  </section>
+</main>
+
+<footer>
+  <p>Data from <a href="https://www.centaur.io" target="_blank" rel="noopener">Centaur</a>: trades that traders disclosed publicly, priced at the minute they posted. Not their full accounts, not on-chain checks.</p>
+  <p><b>Not financial advice.</b> Tawam shows information. It never trades for you and never asks for your account.</p>
+  <p class="muted">Built by <a href="https://x.com/IamAlikeX" target="_blank" rel="noopener">@IamAlikeX</a> for the Centaur Builder Challenge.</p>
+</footer>
+
+<script src="/twin.js" defer></script>
+</body>
+</html>

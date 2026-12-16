@@ -3,97 +3,143 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tawam: find your trading twin on X</title>
-<meta name="description" content="Tap what you hold. See the verified trader on X who trades like you, and the one betting against you. Built on Centaur.">
-<meta property="og:title" content="Tawam: who on X trades like you?">
-<meta property="og:description" content="Your trading twin, your nemesis, and whether the stronger traders are on your side. Live data from Centaur.">
-<meta name="theme-color" content="#f6f3ec">
+<title>Tawam: copy a team of traders, not the leaderboard</title>
+<meta name="description" content="Tawam picks traders on X and Telegram who win often, call trades first and don't make the same bets, then copies their new trades with your rules. Practice with no wallet, or trade live on Hyperliquid. Built on Centaur.">
+<meta property="og:title" content="Tawam: copy a team, not the leaderboard">
+<meta property="og:description" content="Leaderboard stars turned $1,000 into $698 in 6 weeks. A Tawam team made money on the same weeks. Live data from Centaur.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<meta name="theme-color" content="#f5f1e8">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="stylesheet" href="/style.css">
+<link rel="stylesheet" href="/ui.css">
 </head>
 <body>
-<header class="top">
-  <a class="brand" href="/" aria-label="Tawam home">Tawam</a>
-  <nav><a href="#how">How it works</a><a href="#api">For builders</a></nav>
-</header>
+<header class="top"><div class="wrap">
+  <a class="brand" href="/" aria-label="Tawam home"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="16" r="8.5" fill="none" stroke="#15130e" stroke-width="2.6"/><circle cx="20" cy="16" r="8.5" fill="none" stroke="#146c43" stroke-width="2.6"/></svg>Tawam</a>
+  <nav>
+    <a class="hide-m" href="#how">How it works</a>
+    <a class="hide-m" href="#proof">The proof</a>
+    <a class="hide-m" href="/twin.html">Twin finder</a>
+    <a class="hide-m" href="#builders">For builders</a>
+    <a class="btn sm" href="/app.html">Open app</a>
+  </nav>
+</div></header>
 
 <main>
-  <section class="hero" id="start">
-    <h1>Who on X trades like you?</h1>
-    <p class="lede">Tap what you hold. We check every live position from <b id="statTraders">300+</b> tracked traders on X and Telegram, then show you <span class="g">your twin</span>, the trader who holds the same trades, and <span class="r">your nemesis</span>, the one betting against you.</p>
-
-    <div class="picker" id="picker">
-      <div class="step"><span class="num">1</span> Tap what you hold</div>
-      <p class="hint">Tap once if you <b class="g">bought it</b> (long). Tap again if you <b class="r">bet it falls</b> (short). A third tap removes it.</p>
-      <div class="chips" id="chips" aria-live="polite"><span class="muted">Loading what traders hold right now…</span></div>
-
-      <form class="add" id="addForm" autocomplete="off">
-        <label for="addInput" class="sr">Add another ticker</label>
-        <input id="addInput" placeholder="Not here? Type a ticker, e.g. AAPL" maxlength="15" autocapitalize="characters">
-        <button type="submit" class="btn ghost">Add</button>
-      </form>
-
-      <div class="examples">
-        <span class="muted">Or try:</span>
-        <button class="link" data-ex="BTC:long,ETH:long,SOL:long">Crypto believer</button>
-        <button class="link" data-ex="NVDA:long,TSLA:long,SP500:long">US tech bull</button>
-        <button class="link" data-ex="BTC:short,SP500:short,GOLD:long">Bear with gold</button>
-        <button class="link" id="traderModeBtn">A famous trader's book</button>
-      </div>
-
-      <form class="add trader" id="traderForm" hidden autocomplete="off">
-        <label for="traderInput" class="sr">Trader name or handle</label>
-        <input id="traderInput" placeholder="Trader name or @handle, e.g. Ansem">
-        <div class="suggest" id="traderSuggest"></div>
-      </form>
+<section class="hero"><div class="wrap hero-grid">
+  <div>
+    <span class="eyebrow"><span class="dot"></span> Live from <span id="hTraders">340+</span> traders on X and Telegram</span>
+    <h1>Don’t copy the leaderboard. Copy a&nbsp;team.</h1>
+    <p class="lede">Tawam picks traders who <b>win often</b>, <b>call trades first</b> and <b>don’t make the same bets</b>. Then it copies their new trades for you, with your rules. Practice free with no wallet, or trade live on Hyperliquid.</p>
+    <div class="ctas">
+      <a class="btn" href="/app.html">Build my team, free →</a>
+      <a class="btn ghost" href="#proof">See the proof</a>
     </div>
+    <div class="trust"><span>No sign-up</span><span>Every trade links to its post</span><span>Your keys stay in your browser</span></div>
+  </div>
 
-    <div class="go" id="goBar">
-      <button class="btn primary" id="goBtn" disabled>Find my twin</button>
-      <span class="picked" id="pickedLine">Nothing picked yet</span>
-    </div>
-  </section>
+  <div class="card race" id="race" aria-live="polite">
+    <h3>Start with $1,000. Who would you copy?</h3>
+    <p class="sub">Each week, split across the group’s new trades, held 7 days. Real trades, last 6 weeks.</p>
+    <div id="chart"><div class="skeleton" style="height:230px"></div></div>
+    <div class="legend" id="legend"></div>
+    <p class="note" id="raceFoot">Loading live data from Centaur…</p>
+  </div>
+</div></section>
 
-  <section class="loading" id="loading" hidden aria-live="polite">
-    <div class="bar"><i></i></div>
-    <p id="loadingText">Reading live positions…</p>
-  </section>
+<section id="problem"><div class="wrap">
+  <h2>Following traders on X is broken</h2>
+  <p class="kicker">Millions copy trades they saw in a post. Most pick whoever looks best right now, often too late. The data says that loses money.</p>
+  <div class="stats">
+    <div class="stat"><div class="n r">+16% → −2%</div><p>The top 5 traders on a leaderboard averaged +16% per trade. In the months after, the same five averaged −2%.</p><a href="https://www.centaur.io/blog/what-is-a-leaderboard-actually-worth" target="_blank" rel="noopener">Centaur research ↗</a></div>
+    <div class="stat"><div class="n r">−2.3%</div><p>Traders who mostly copy others lost 2.3% per trade at 30 days. Traders who called first made +2.5%.</p><a href="https://www.centaur.io/blog/great-trading-ideas-should-be-stolen" target="_blank" rel="noopener">Centaur, 13,000 trades ↗</a></div>
+    <div class="stat"><div class="n r">−6.5%</div><p>Average 30-day return on coins after 180 big crypto influencers tweeted about them (36,000 tweets).</p><a href="https://link.springer.com/article/10.1007/s11142-024-09838-4" target="_blank" rel="noopener">Review of Accounting Studies, 2024 ↗</a></div>
+  </div>
+  <p class="kicker" style="margin:22px 0 0" id="liveLoss"></p>
+</div></section>
 
-  <section class="error" id="error" hidden role="alert"></section>
+<section id="how"><div class="wrap">
+  <h2>How Tawam works</h2>
+  <p class="kicker">Three steps, under a minute. The same three steps Centaur’s own research says work.</p>
+  <div class="steps">
+    <div class="card stepc"><span class="no">1</span><h3>Pick your team</h3><p>Tawam ranks every trader by verified win rate and how often they call first, then drops anyone making the same bets as a teammate. You can swap anyone.</p><div class="mini" id="miniTeam"></div></div>
+    <div class="card stepc"><span class="no">2</span><h3>Set your rules</h3><p>Size per trade, stop loss, take profit, longs or shorts, only first calls, and how old a call can be before you skip it.</p><div class="mini"><span class="pill ink">2% per trade</span><span class="pill">Stop loss 8%</span><span class="pill">Skip after 6h</span><span class="pill">First calls only</span></div></div>
+    <div class="card stepc"><span class="no">3</span><h3>Run it</h3><p>Your bot watches the team. When a call passes your rules, it copies it in practice mode, or live on Hyperliquid. When the trader exits, you exit.</p><div class="mini"><span class="pill first">● Practice: $10,000, no wallet</span><span class="pill">Live: Hyperliquid</span></div></div>
+  </div>
+</div></section>
 
-  <section class="results" id="results" hidden></section>
+<section id="live"><div class="wrap">
+  <span class="eyebrow"><span class="dot"></span> Right now</span>
+  <h2 style="margin-top:10px">Latest calls from today’s team</h2>
+  <p class="kicker">Real trades from the traders Tawam picked, with the post they came from and who is on the other side.</p>
+  <div class="sigs three" id="liveSigs"><div class="skeleton" style="height:300px"></div><div class="skeleton" style="height:300px"></div><div class="skeleton" style="height:300px"></div></div>
+  <p style="margin-top:20px"><a class="btn" href="/app.html">Copy these with your rules →</a></p>
+</div></section>
 
-  <section class="how" id="how">
-    <h2>How it works</h2>
-    <ol class="how-steps">
-      <li><b>Centaur reads the posts.</b> Hundreds of vetted traders post their trades on X and Telegram. Centaur turns each post into a real position: the asset, long or short, the price at that minute, and a link to the post.</li>
-      <li><b>We compare their books with yours.</b> Your twin holds the most of your trades on the same side. Your nemesis holds the most of them on the opposite side.</li>
-      <li><b>We check who is actually good.</b> Every trader's record is their win rate on trades checked 30 days after they opened them, losing trades included. With fewer than 10 checked trades we say "not enough trades yet" instead of guessing.</li>
-    </ol>
+<section id="proof"><div class="wrap">
+  <h2>The proof, re-run live every 20 minutes</h2>
+  <p class="kicker">We picked both teams using only the first half of the last 90 days, then scored them only on the second half, trades they had never seen. Nothing is cherry-picked: the numbers update as new trades come in.</p>
+  <div class="grid2">
+    <div class="card soft"><h3>Tawam team</h3><p class="small muted" style="margin:0 0 10px">Picked on: win rate, first calls, different bets</p><div class="tlist" id="proofTeam"></div></div>
+    <div class="card soft"><h3>Leaderboard stars</h3><p class="small muted" style="margin:0 0 10px">Picked on: best average return, like most apps do</p><div class="tlist" id="proofStars"></div></div>
+  </div>
+</div></section>
 
-    <h2 class="why-h">Why this matters</h2>
-    <div class="why">
-      <p><b>−6.5%</b> is the average 30-day return on coins after 180 big crypto influencers tweeted about them, across about 36,000 tweets. Prices pop on the day, then fall. <a href="https://link.springer.com/article/10.1007/s11142-024-09838-4" target="_blank" rel="noopener">Review of Accounting Studies, 2024</a></p>
-      <p><b>56%</b> of finance influencers lose their followers money, and they have <i>more</i> followers than the skilled ones. So follower count tells you nothing, and knowing who is on the other side of your trade matters. <a href="https://afajof.org/management/viewp.php?n=119896" target="_blank" rel="noopener">Journal of Finance</a></p>
-    </div>
-  </section>
+<section id="honest"><div class="wrap">
+  <h2>Honest by design</h2>
+  <p class="kicker">Centaur scores every public trade 1, 7 and 30 days after it’s posted. Tawam builds on that and adds its own rules.</p>
+  <ul class="checks">
+    <li><b>Losses count.</b> Win rates include every losing call. Nobody can delete a bad trade.</li>
+    <li><b>No tiny samples.</b> A trader needs 8+ scored trades before Tawam will rank them.</li>
+    <li><b>Every trade has its source.</b> One tap opens the original post on X or Telegram.</li>
+    <li><b>Followers don’t count.</b> Rankings ignore follower numbers and paid promotion.</li>
+    <li><b>Your keys never leave you.</b> Live trades are signed in your browser. We never hold funds.</li>
+    <li><b>Practice first.</b> Try everything with $10,000 of practice money before you risk a cent.</li>
+  </ul>
+</div></section>
 
-  <section class="api" id="api">
+<section id="twin"><div class="wrap grid2" style="align-items:center">
+  <div>
+    <h2>Already trading? Find your twin.</h2>
+    <p class="kicker" style="margin-bottom:18px">Tap what you hold. See the verified trader who trades most like you, and the strongest one betting against you.</p>
+    <a class="btn ghost" href="/twin.html">Find my trading twin →</a>
+  </div>
+  <div class="card soft"><div class="tlist" id="twinDemo"><p class="muted small" style="margin:0">Example: you hold BTC, NVDA and ETH long…</p></div></div>
+</div></section>
+
+<section id="builders"><div class="wrap grid2">
+  <div>
     <h2>For builders and agents</h2>
-    <p>Everything on this page comes from one open endpoint. Point your bot or agent at it:</p>
-    <pre><code>GET /api/match?p=BTC:long,NVDA:long,TSLA:short
-GET /api/match?trader=578        # a tracked trader's own book
-GET /api/popular                 # most-held assets right now</code></pre>
-    <p class="muted">Source on <a href="https://github.com/Alike001/tawam" target="_blank" rel="noopener">GitHub</a>. Runs in about 10 minutes with your own free Centaur key.</p>
-  </section>
+    <p class="kicker">Everything in Tawam is an open JSON API on top of Centaur. Plug the team, the signals or the race into your own bot or agent.</p>
+    <p><a href="https://github.com/Alike001/tawam" target="_blank" rel="noopener">Read the code and the 10-minute setup on GitHub ↗</a></p>
+  </div>
+<pre class="code"><span class="c"># today's team + the out-of-sample race</span>
+GET /api/team
+<span class="c"># fresh calls from any traders, with proof</span>
+GET /api/signals?ids=608,3154&hours=24
+<span class="c"># your trading twin and nemesis</span>
+GET /api/match?p=BTC:long,NVDA:long
+<span class="c"># latest prices for paper P&L</span>
+GET /api/prices?assets=1,822</pre>
+</div></section>
+
+<section id="faq"><div class="wrap" style="max-width:780px">
+  <h2>Questions</h2>
+  <details><summary>Is this financial advice?</summary><p>No. Tawam shows what public traders did and how those calls performed, and lets you copy them with your own rules. Past results don’t promise future ones. Start in practice mode.</p></details>
+  <details><summary>Do I need a wallet or an account?</summary><p>No. Practice mode works instantly with $10,000 of practice money saved in your browser. A wallet is only needed if you choose to trade live on Hyperliquid.</p></details>
+  <details><summary>How does live trading work? Do you hold my money?</summary><p>Never. You connect your own wallet and approve a trading key that lives only in your browser. Orders go straight from your browser to Hyperliquid. The key can trade but can’t withdraw. You can revoke it any time on Hyperliquid.</p></details>
+  <details><summary>Where does the data come from?</summary><p>From <a href="https://www.centaur.io" target="_blank" rel="noopener">Centaur</a>, which reads trades posted by hundreds of traders on X and Telegram, links each one to its post, and scores it after 1, 7 and 30 days.</p></details>
+  <details><summary>Why “first calls”?</summary><p>Centaur found that traders who mostly repeat others’ calls lose money, and that copying a call 6 to 24 hours late loses almost three times more than copying within 6 hours. So Tawam marks who called first and lets you skip stale calls.</p></details>
+  <details><summary>Will the team change?</summary><p>Yes. The team is re-picked from live data. You can keep your own team, add or remove anyone, and see how your exact team performed over the last 90 days.</p></details>
+</div></section>
 </main>
 
-<footer>
-  <p>Data from <a href="https://www.centaur.io" target="_blank" rel="noopener">Centaur</a>: trades that traders disclosed publicly, priced at the minute they posted. Not their full accounts, not on-chain checks.</p>
-  <p><b>Not financial advice.</b> Tawam shows information. It never trades for you and never asks for your account.</p>
-  <p class="muted">Built by <a href="https://x.com/IamAlikeX" target="_blank" rel="noopener">@IamAlikeX</a> for the Centaur Builder Challenge.</p>
-</footer>
+<footer class="foot"><div class="wrap">
+  <span>Data from <a href="https://www.centaur.io" target="_blank" rel="noopener">Centaur</a>. Not financial advice. Trading is risky.</span>
+  <span>Built by <a href="https://x.com/IamAlikeX" target="_blank" rel="noopener">@IamAlikeX</a> · <a href="https://github.com/Alike001/tawam" target="_blank" rel="noopener">GitHub</a></span>
+</div></footer>
 
-<script src="/app.js" defer></script>
+<script src="/common.js"></script>
+<script src="/landing.js"></script>
 </body>
 </html>
