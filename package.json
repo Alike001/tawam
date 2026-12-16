@@ -2,7 +2,7 @@
   "name": "tawam",
   "version": "1.0.0",
   "private": true,
-  "description": "Paste what you hold. Meet the verified trader on X who trades like you, and the one betting against you. Built on Centaur.",
+  "description": "Copy a team of proven traders from X and Telegram, not the leaderboard. Practice with no wallet or trade live on Hyperliquid. Built on Centaur.",
   "type": "module",
   "scripts": {
     "dev": "node dev.js"

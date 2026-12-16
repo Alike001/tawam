@@ -66,6 +66,7 @@
     <div class="botbar" id="botbar">
       <div class="state"><span class="dot" id="botDot"></span><span id="botText">Bot is running</span></div>
       <span class="muted small" id="botSub"></span>
+      <button class="btn ghost sm" id="alertBtn" aria-pressed="false">🔔 Get alerts</button>
       <button class="btn sm" id="botBtn">Pause bot</button>
     </div>
     <div class="tabs" role="tablist">
@@ -80,7 +81,7 @@
       <div class="sigs" id="sigList"></div>
     </section>
     <section data-panel="portfolio" hidden style="padding:0">
-      <div class="stats" id="pfStats" style="grid-template-columns:repeat(4,1fr);margin-bottom:16px"></div>
+      <div class="stats s4" id="pfStats" style="margin-bottom:16px"></div>
       <h3>Open trades</h3><div id="pfOpen" style="margin:8px 0 24px"></div>
       <h3>Closed trades</h3><div id="pfClosed" style="margin-top:8px"></div>
       <p style="margin-top:20px" id="pfReset"></p>

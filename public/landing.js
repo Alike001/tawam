@@ -28,7 +28,7 @@
 
     const proof = (g, el) => {
       $(el).innerHTML =
-        `<div class="stats" style="grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px">
+        `<div class="stats s3" style="margin-bottom:12px">
           <div class="stat" style="padding:12px"><div class="n ${g.equity.change >= 0 ? "g" : "r"}" style="font-size:26px;margin:0 0 4px">${pct(g.equity.change)}</div><p class="small" style="margin:0">$1,000 → ${usd(g.equity.end)}</p></div>
           <div class="stat" style="padding:12px"><div class="n" style="font-size:26px;margin:0 0 4px">${g.winRate}%</div><p class="small" style="margin:0">of ${g.trades} trades won</p></div>
           <div class="stat" style="padding:12px"><div class="n r" style="font-size:26px;margin:0 0 4px">${g.equity.worstDrop}%</div><p class="small" style="margin:0">worst drop</p></div>

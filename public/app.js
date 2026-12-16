@@ -16,6 +16,7 @@
   let filter = "pass";
   let lastCheck = 0;
   let timer = null;
+  let lastTeamStats = null;
 
   function load() {
     try {
@@ -143,6 +144,23 @@
     return res;
   }
 
+  /* ---------- Alerts ---------- */
+  // Browser notification for every fresh call from the team (works while this tab is open).
+  function alertCall(s, copied) {
+    if (!S.alerts || !("Notification" in window) || Notification.permission !== "granted") return;
+    const seen = (S.alerted ||= []);
+    if (seen.includes(s.id)) return;
+    seen.push(s.id);
+    S.alerted = seen.slice(-300);
+    try {
+      new Notification(`${s.trader.name}: ${s.direction} ${s.asset.symbol}`, {
+        body: `${copied ? "Copied by your bot. " : ""}${s.first ? "First call. " : ""}Price ${price(s.price)}. ${s.record ? `${s.record.winRate}% wins in ${s.record.scored} trades.` : ""}`,
+        icon: "/favicon.svg",
+        tag: `tawam-${s.id}`,
+      });
+    } catch {}
+  }
+
   /* ---------- Bot loop ---------- */
   async function tick(manual) {
     try {
@@ -157,10 +175,12 @@
       }
       if (S.mode === "live") await liveRefresh();
       else paperRisk();
+      for (const s of sigs) if (hoursOld(s.openedAt) <= 1 && !S.bot.on) alertCall(s, false);
       if (S.bot.on) {
         for (const s of sigs) {
           const v = verdict(s);
-          if (!v.ok) continue;
+          if (!v.ok) { if (hoursOld(s.openedAt) <= 1) alertCall(s, false); continue; }
+          alertCall(s, true);
           if (S.mode === "practice") {
             paperOpen(s);
             toast(`Copied ${s.direction} ${s.asset.symbol} from ${s.trader.name}`, 4500);
@@ -190,6 +210,33 @@
     timer = setInterval(tick, POLL_MS);
     setInterval(() => lastCheck && ($("#botSub").textContent = botSub()), 5000);
   }
+  async function toggleAlerts() {
+    if (!("Notification" in window)) return toast("This browser can’t show notifications.");
+    if (!S.alerts) {
+      const p = await Notification.requestPermission();
+      if (p !== "granted") return toast("Notifications are blocked for this site in your browser settings.");
+      S.alerts = true;
+      toast("Alerts on: you’ll get a ping when your team makes a fresh call.");
+    } else {
+      S.alerts = false;
+      toast("Alerts off.");
+    }
+    save();
+    renderTop();
+  }
+  function shareTeam(stats) {
+    const names = S.team.map((id) => card(id)).filter(Boolean).map((t) => (t.platform === "X" && t.handle ? `@${t.handle}` : t.name));
+    const r = teamData?.race;
+    const lines = [
+      `My trading team, picked from ${teamData?.traders || "340+"} traders on X and Telegram by @centaur_io data:`,
+      names.slice(0, 8).join(" "),
+      stats ? `${stats.winRate}% of their ${stats.trades} trades won in 90 days (everyone: ${stats.everyoneWin}%).` : "",
+      r ? `Leaderboard stars turned $1,000 into $${r.stars.equity.end} in 6 weeks. A Tawam team: $${r.team.equity.end}.` : "",
+      "Build yours:",
+    ].filter(Boolean);
+    window.open(`https://x.com/intent/post?text=${encodeURIComponent(lines.join("\n"))}&url=${encodeURIComponent(location.origin)}`, "_blank", "noopener");
+  }
+
   const botSub = () => `Watching ${S.team.length} traders · checked ${Math.round((Date.now() - lastCheck) / 1000)}s ago · checks every minute`;
 
   /* ---------- Rendering ---------- */
@@ -219,6 +266,8 @@
     $("#botBtn").textContent = S.bot.on ? "Pause bot" : "Start bot";
     $("#botBtn").className = S.bot.on ? "btn sm stop" : "btn sm go";
     $("#botSub").textContent = lastCheck ? botSub() : "Checking your team’s calls…";
+    $("#alertBtn").textContent = S.alerts ? "🔔 Alerts on" : "🔔 Get alerts";
+    $("#alertBtn").setAttribute("aria-pressed", !!S.alerts);
     $("#cPos").textContent = S.mode === "live" ? live?.positions?.length || 0 : S.paper.open.length;
   }
 
@@ -315,12 +364,13 @@
       for (const t of d.team) S.cards[t.id] = t;
       save();
       const p = d.past90.team, e = d.past90.everyone;
+      lastTeamStats = { winRate: p.winRate, trades: p.trades, everyoneWin: e.winRate };
       el.innerHTML = `<div class="card soft"><h3>Your team over the last 90 days</h3><p class="small muted" style="margin:0 0 10px">$100 into each of their trades, held 7 days. Past results, not a promise.</p>
-        <div class="stats" style="grid-template-columns:repeat(3,1fr);gap:8px">
+        <div class="stats s3">
           <div class="stat" style="padding:12px"><div class="n" style="font-size:24px;margin:0 0 4px">${p.winRate ?? "–"}%</div><p class="small" style="margin:0">of ${p.trades} trades won <span class="muted">(everyone: ${e.winRate}%)</span></p></div>
           <div class="stat" style="padding:12px"><div class="n ${signed(p.avgReturn)}" style="font-size:24px;margin:0 0 4px">${pct(p.avgReturn)}</div><p class="small" style="margin:0">average per trade <span class="muted">(everyone: ${pct(e.avgReturn)})</span></p></div>
           <div class="stat" style="padding:12px"><div class="n" style="font-size:24px;margin:0 0 4px">${p.weeksUp ?? "–"}%</div><p class="small" style="margin:0">of weeks in profit <span class="muted">(everyone: ${e.weeksUp}%)</span></p></div>
-        </div></div>`;
+        </div><p style="margin:14px 0 0"><button class="btn sm" id="shareTeam">Share my team on X</button></p></div>`;
       if (sameEl)
         sameEl.innerHTML = d.sameBets.length
           ? `<div class="warn"><b>Same-bet warning.</b> ${d.sameBets.map((x) => `${esc(x.aName)} and ${esc(x.bName)} share ${x.overlap}% of their bets`).join("; ")}. Two traders making the same bets are really one bet: Centaur found teams of independent traders lose far less in bad weeks.</div>`
@@ -484,6 +534,8 @@
       catch (err) { toast(`Couldn’t close: ${err.message}`, 6000); t.disabled = false; }
     }
     if (t.id === "paperReset" && confirm("Reset practice money to $10,000 and clear practice trades?")) { S.paper = { cash: START_CASH, open: [], closed: [] }; S.taken = []; save(); renderAll(); tick(); }
+    if (t.id === "alertBtn") toggleAlerts();
+    if (t.id === "shareTeam") shareTeam(lastTeamStats);
     if (t.id === "botBtn") { S.bot.on = !S.bot.on; if (S.bot.on) S.bot.since = Date.now(); save(); renderTop(); if (S.bot.on) tick(); }
     if (t.dataset.setmode) {
       S.mode = t.dataset.setmode; save(); renderMode(); renderAll();

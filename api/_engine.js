@@ -250,11 +250,13 @@ export function hlCoin(markets, symbol) {
 
 // Live signals from a team: positions they opened recently, with everything needed to decide.
 export async function signals(ids, hours = 72) {
+  const openP = allOpenPositions(); // start both big reads at once
+  const marketsP = hlMarkets();
   const h = await history();
   const since = Date.now() - hours * DAY / 24;
   const set = new Set(ids);
   const recent = h.rows.filter((r) => set.has(r.t) && r.at >= since).sort((a, b) => b.at - a.at).slice(0, 60);
-  const [open, markets] = await Promise.all([allOpenPositions(), hlMarkets()]);
+  const [open, markets] = await Promise.all([openP, marketsP]);
   const openById = new Map(open.rows.map((p) => [p.id, p]));
   // latest Centaur price per asset, used for P&L
   const priceByAsset = new Map();
