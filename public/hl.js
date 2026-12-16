@@ -180,9 +180,13 @@ export async function closePosition({ net, wallet, coin }) {
 
 export async function account(net, wallet) {
   if (!wallet) return { equity: null, positions: [] };
-  const s = await info(net, { type: "clearinghouseState", user: wallet });
+  const [s, sp] = await Promise.all([
+    info(net, { type: "clearinghouseState", user: wallet }),
+    info(net, { type: "spotClearinghouseState", user: wallet }).catch(() => ({ balances: [] })),
+  ]);
   return {
     equity: Number(s.marginSummary?.accountValue ?? 0),
+    spot: Number((sp.balances || []).find((b) => b.coin === "USDC")?.total ?? 0),
     positions: (s.assetPositions || []).map((x) => ({ coin: x.position.coin, size: Number(x.position.szi), entry: Number(x.position.entryPx), pnl: Number(x.position.unrealizedPnl) })).filter((p) => p.size !== 0),
   };
 }

@@ -236,10 +236,10 @@
   async function liveSetup(el, onDone, note) {
     const net = S.net;
     const hasWallet = !!S.wallet;
-    let bal = null, ws = [];
+    let bal = null, spotBal = 0, ws = [];
     try { await loadHl(); } catch {}
     if (hasWallet) {
-      try { bal = (await hl.account(net, S.wallet)).equity; } catch { bal = null; }
+      try { const a = await hl.account(net, S.wallet); bal = a.equity + (a.spot || 0); spotBal = a.spot || 0; } catch { bal = null; }
     } else if (hl) {
       ws = await hl.wallets();
     }
@@ -258,7 +258,7 @@
         <li class="${cls(hasWallet, !hasWallet)}"><span class="n">${hasWallet ? "✓" : 1}</span><div><h4>Connect your wallet</h4>
           ${hasWallet ? `<p>Connected: <span class="mono">${esc(short(S.wallet))}</span> · <button class="link small" data-lv="disconnect">use another wallet</button></p>` : walletBtns}</div></li>
         <li class="${cls(funded, hasWallet && !funded)}"><span class="n">${funded ? "✓" : 2}</span><div><h4>Have USDC on Hyperliquid ${net}</h4>
-          ${funded ? `<p>Balance: <b>${usd(bal, 2)}</b></p>` : hasWallet ? (net === "testnet"
+          ${funded ? `<p>Balance: <b>${usd(bal, 2)}</b></p>${spotBal > 0 && spotBal >= bal - 0.01 ? `<p class="small">Your USDC is in your <b>Spot</b> balance. Before trading, move it to <b>Perps</b> on Hyperliquid (Portfolio → Transfer).</p>` : ""}` : hasWallet ? (net === "testnet"
             ? `<p>Balance of <span class="mono">${esc(short(S.wallet))}</span> on testnet: <b>${bal == null ? "unknown" : usd(bal, 2)}</b>. Hyperliquid only accepts a trading key from a funded account.</p>
                <ol class="how"><li>Open the <a href="${appUrl}/drip" target="_blank" rel="noopener">testnet faucet ↗</a> and connect <b>this same address</b> (${esc(short(S.wallet))}).</li><li>Press <b>Claim 1,000 mock USDC</b>.</li><li>If it says the user “does not exist on mainnet”, Hyperliquid wants this address to have deposited on mainnet once (minimum 5 USDC). Do that, or switch to <b>Mainnet</b> above, or keep using Practice.</li></ol>
                <div class="btns"><button class="btn sm" data-lv="recheck">I’ve claimed it, check again</button></div>`
@@ -280,7 +280,7 @@
         if (b.dataset.lv === "recheck") {
           b.disabled = true; b.textContent = "Checking Hyperliquid…";
           let eq = null;
-          try { eq = (await hl.account(S.net, S.wallet)).equity; } catch {}
+          try { const a = await hl.account(S.net, S.wallet); eq = a.equity + (a.spot || 0); } catch {}
           const note = eq > 0 ? { text: `✓ Found ${usd(eq, 2)}. Now approve the trading key.`, cls: "g" } : { text: `Checked just now: still ${eq == null ? "no account" : usd(eq || 0, 2)} on ${S.net} for ${S.wallet.slice(0, 6)}…${S.wallet.slice(-4)}. Is it the same address you funded on Hyperliquid?`, cls: "r" };
           return liveSetup(el, onDone, note);
         }
