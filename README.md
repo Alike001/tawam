@@ -1,4 +1,4 @@
-# Tawam (توأم): find your trading twin on X
+# Tawam: find your trading twin on X
 
 **Tap what you hold. Tawam shows you the verified trader on X who holds the same trades (your twin), the one betting against you (your nemesis), and whether the stronger traders are on your side, trade by trade.**
 

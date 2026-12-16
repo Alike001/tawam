@@ -28,7 +28,6 @@ b { font-weight: 650; }
 
 .top { display: flex; justify-content: space-between; align-items: center; padding: 14px 20px; max-width: 980px; margin: 0 auto; }
 .brand { font: 700 24px/1 var(--serif); text-decoration: none; letter-spacing: -.5px; }
-.brand .ar { font: 400 18px/1 var(--sans); color: var(--mute); margin-left: 4px; }
 .top nav a { margin-left: 18px; font-size: 15px; color: var(--ink2); }
 
 main { max-width: 980px; margin: 0 auto; padding: 0 20px; }
