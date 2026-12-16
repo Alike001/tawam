@@ -59,7 +59,7 @@ h3 { margin: 0; font: 700 20px/1.2 var(--serif); }
 .suggest button { display: flex; align-items: center; gap: 10px; text-align: left; padding: 8px 10px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; font: 15px var(--sans); cursor: pointer; min-height: 48px; color: var(--ink); }
 .examples { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 6px 14px; align-items: center; font-size: 15px; }
 
-.btn { min-height: 48px; padding: 10px 20px; border-radius: 10px; font: 700 16px var(--sans); cursor: pointer; border: 1.5px solid var(--ink); touch-action: manipulation; }
+.btn { white-space: nowrap; min-height: 48px; padding: 10px 20px; border-radius: 10px; font: 700 16px var(--sans); cursor: pointer; border: 1.5px solid var(--ink); touch-action: manipulation; }
 .btn.primary { background: var(--ink); color: var(--paper); font-size: 18px; padding: 12px 26px; }
 .btn.primary:disabled { background: var(--line); border-color: var(--line); color: var(--mute); cursor: not-allowed; }
 .btn.ghost { background: transparent; color: var(--ink); }
