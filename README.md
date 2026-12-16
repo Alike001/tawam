@@ -119,6 +119,11 @@ This answers a request from Centaur's own team on X: [Alissa Clausius found her 
 
 ## Live trading, safely
 
+> **Before you try live mode: who can use it.** Hyperliquid only accepts a trading key from an address that has funds on that network, and its testnet faucet only funds addresses that have **deposited on Hyperliquid mainnet at least once** (minimum 5 USDC, from Arbitrum). So a brand-new wallet can't trade live, on testnet or mainnet, until it has been funded. Practice mode needs nothing and works for everyone.
+>
+> To test live: (1) pick one wallet address and use it everywhere; (2) deposit 5+ USDC on [app.hyperliquid.xyz](https://app.hyperliquid.xyz); (3) for play money, claim 1,000 test USDC at [app.hyperliquid-testnet.xyz/drip](https://app.hyperliquid-testnet.xyz/drip) with the same address; (4) in Tawam press **Live**, pick your wallet, check the balance, approve the trading key.
+
+
 - The wallet signs **one** `approveAgent` message. A trading key is created **in the browser** and stored only there.
 - Orders are signed in the browser (EIP-712 "phantom agent", same as Hyperliquid's SDK) and sent straight to Hyperliquid. **Tawam's server never sees keys or funds.** The key can trade but can't withdraw, and you can revoke it on Hyperliquid.
 - Market orders are IOC with 3% slippage. Stop loss and take profit go with the entry as reduce-only trigger orders (`normalTpsl`).
@@ -184,7 +189,7 @@ dev.js             local server running the same handlers as Vercel
 - Live auto-trading covers Hyperliquid's main perp markets. Stock markets (HIP-3, like `xyz:NVDA`) open on Hyperliquid in one tap.
 - Good traders post a few calls a week, so the bot is patient by design.
 - The time machine is in-sample (the team is picked on the same 90 days), so it's a best case. The race is the fair test.
-- Hyperliquid testnet only accepts a trading key from a funded account, and its faucet only funds addresses that have used mainnet. Without that, use practice mode or a small mainnet deposit.
+- **Live mode needs a Hyperliquid-funded wallet.** A wallet that has never deposited on Hyperliquid mainnet can't get testnet funds and can't approve a trading key on either network. Such users can use practice mode (everything else works), or deposit 5+ USDC on mainnet first.
 
 **Not financial advice.** Tawam shows what public traders did and how those calls performed. Past results don't promise future ones. Start in practice mode.
 
