@@ -1,6 +1,6 @@
 # Tawam: don't copy the leaderboard, copy a team
 
-**Live app: https://tawam.vercel.app** · Built on [Centaur](https://www.centaur.io) for the Centaur Builder Challenge
+**Live app: https://tawam.vercel.app** · **Docs: https://tawam.vercel.app/docs.html** · Built on [Centaur](https://www.centaur.io) for the Centaur Builder Challenge
 
 Tawam picks traders on X and Telegram who **win often**, **call trades first** and **don't make the same bets**. Then a bot copies their fresh calls with your rules: in **practice mode** with no wallet, or **live on Hyperliquid** from your own account.
 
@@ -31,9 +31,23 @@ Result on 16 Dec 2026 (start with $1,000; each week split it across the group's 
 
 | Group | How it's picked | Trades | Won | $1,000 became |
 |---|---|---|---|---|
-| **Tawam team** | fair win rate + first calls + different bets | 232 | **53.9%** | **$1,036 (+3.6%)** |
-| Copy everyone | every tracked trader | 2,677 | 45.6% | $906 (−9.4%) |
+| **Tawam team** | fair win rate + first calls + different bets | 202 | **53.5%** | **$946 (−5.4%)** |
+| Copy everyone | every tracked trader | 2,687 | 45.6% | $906 (−9.4%) |
 | Leaderboard stars | best average return | 142 | 41.5% | $855 (−14.5%) |
+
+The market fell over these weeks, so every group lost money. **One split can be luck, so Tawam runs the race seven times**, moving the line between picking data and scoring data (shown live on the landing page):
+
+| Picked on first | Tawam team | Leaderboard stars | Everyone |
+|---|---|---|---|
+| 40% of the data | **$936** · 48% won | $691 · 34% | $883 · 45% |
+| 45% | $867 · 50% | $794 · 37% | **$901** · 45% |
+| 48% | **$990** · 52% | $790 · 38% | $883 · 45% |
+| 50% | **$946** · 54% | $855 · 42% | $906 · 46% |
+| 52% | **$940** · 54% | $882 · 43% | $919 · 46% |
+| 55% | **$1,015** · 56% | $951 · 43% | $943 · 47% |
+| 60% | **$1,034** · 56% | $863 · 45% | $936 · 47% |
+
+**The Tawam team beat the leaderboard stars in 7 of 7 tests, beat copying everyone in 6 of 7, and won more often than both in 7 of 7.** It ended in profit in only 2 of 7, and we say so.
 
 The live numbers on the landing page update as new trades are scored. Tawam won't promise profit. It shows that the selection rule matters, on data nobody could cherry-pick.
 
@@ -43,11 +57,12 @@ The live numbers on the landing page update as new trades are scored. Tawam won'
 |---|---|
 | Open **https://tawam.vercel.app** | The live race chart: the Tawam team vs leaderboard stars vs everyone, on real Centaur trades. Below it are the team's latest real calls, each linked to its post. |
 | Press **Build my team, free** | **Step 1:** 8 traders with verified win rates, first-call rates and the assets they trade, plus a check that no two make the same bets. Remove anyone, or add from the bench. |
-| **Next** | **Step 2:** your rules: longs/shorts, skip calls older than 6h, first calls only, size per trade, stop loss, take profit, max open trades. Each rule explains the research behind it. |
-| **Next** → **Start my bot** (Practice) | The bot starts with $10,000 of practice money. It checks the team every minute, copies calls that pass your rules, and closes trades on stop loss, take profit, or **when the trader exits**. |
+| **Next** | **Step 2:** your rules: longs/shorts, skip calls older than 6h, first calls only, size per trade, stop loss, take profit, max open trades. Each rule explains the research behind it. The **time machine** beside them replays your rules on the team's real calls from the last 60 days and updates as you click (labelled a best case, since the team was picked on the same data). |
+| **Next** → **Start my bot** (Practice) | The bot starts with $10,000 of practice money. It checks the team every minute (countdown and **Check now** on the bot card), copies calls that pass your rules, and closes trades on stop loss, take profit, or **when the trader exits**. |
 | **Signals** tab | Every call shows the trader's record, ★ *First call* or *Copy of X*, time since the call, price now vs their entry, how many **proven traders are on each side**, the original post, and a one-tap **Open on Hyperliquid** link. If nothing passes your rules, it tells you why for each call. |
 | **Team** tab | Your exact team's last-90-days stats vs everyone, a same-bet warning, and **Share my team on X**. |
-| **Rules** tab → **Live on Hyperliquid** | Connect a wallet, approve a trading key once, and the same bot places real orders (testnet or mainnet), with stop loss and take profit sent with the order. |
+| **Trades** and **Bot log** tabs | Open and closed trades with live P&L, and a timestamped log of every check, copy, skip and close. |
+| **Live** switch (top left) | Three guided steps: connect a wallet, Tawam checks your USDC balance on Hyperliquid (and explains how to fund it), approve a trading key once. Then the same bot places real orders on testnet or mainnet, with stop loss and take profit sent with the order. |
 | **🔔 Get alerts** | A browser notification when your team makes a fresh call. |
 | **/twin.html** | Tap what you hold: your trading twin, your nemesis, and a stress test of every position. |
 
@@ -60,7 +75,7 @@ The live numbers on the landing page update as new trades are scored. Tawam won'
 | Centaur endpoint | What Tawam does with it |
 |---|---|
 | `POST /v2/positions/query` with `fixedWindows: 1D, 7D, 30D` | Pulls every position opened in the last 90 days (about 6,000) in 8 parallel time slices, in about 3 seconds. This drives team picking, first-call detection and the race. |
-| `GET /v2/positions/open` | Current prices and who holds what right now, for practice P&L, stop losses and the "proven traders on each side" check. |
+| `GET /v2/positions/open?assetIds=` | Current prices and who holds what right now, read per asset in parallel (under 1s), for practice P&L, stop losses and the "proven traders on each side" check. |
 | `GET /v2/events?positionIds=` → `GET /v2/messages?ids=` | The original post behind every call (system-generated events are skipped, as Centaur's skill guide advises). |
 | `GET /v2/traders?traderIds=`, `GET /v2/assets?assetIds=` | Names, handles, avatars, logos. |
 | `GET /v2/traders/stats`, `GET /v2/instruments` | Twin finder records and ticker lookup. |
@@ -73,7 +88,7 @@ All of this is in [`api/_engine.js`](api/_engine.js):
 2. **Fair win rate:** `(wins + 5) / (scored + 10)`, so 3 lucky wins can't top the list. A trader needs 8+ scored trades and a trade in the last 14 days, because quiet accounts send no signals.
 3. **First calls:** a trade is a *first call* if no other tracked trader opened the same asset and direction in the 24 hours before. Otherwise it's a *copy of* whoever did. Ranking adds a bonus for first-call rate.
 4. **Independence:** walking down the ranking, a trader joins only if their bets (asset + direction) overlap less than 25% with every teammate's. This is the "superteam" rule from Centaur's study.
-5. **Race:** pick on the first half of the window, score on the second half, and compare with the top average returns ("leaderboard stars") and with everyone.
+5. **Race:** pick on the first half of the window, score on the second half, and compare with the top average returns ("leaderboard stars") and with everyone. Then repeat at six other split points (`robust()`), so one lucky split can't carry the result.
 
 ## Live trading, safely
 
@@ -109,6 +124,7 @@ The first load takes a few seconds while it reads 90 days of trades. After that 
 GET /api/team                           today's team, the stars, the bench, and the out-of-sample race
 GET /api/team?ids=608,3154              stats and same-bet check for any team you choose
 GET /api/signals?ids=608,3154&hours=24  recent calls with first-call flag, crowd, Hyperliquid market and source post
+GET /api/replay?ids=608,3154&dir=both&first=0&sl=8&tp=0&size=2&days=60   time machine for any team and rules
 GET /api/prices?assets=1,822            latest Centaur prices per asset
 GET /api/match?p=BTC:long,NVDA:long     your trading twin and nemesis
 GET /api/traders?q=ansem                find a tracked trader
@@ -122,9 +138,11 @@ api/_lib.js        Centaur client, caching, twin matching, source posts
 api/team.js        GET /api/team
 api/signals.js     GET /api/signals
 api/prices.js      GET /api/prices
+api/replay.js      GET /api/replay (time machine)
 api/match.js …     twin finder endpoints
 public/index.html  landing page (landing.js draws the live race)
-public/app.html    the app: onboarding, bot, signals, portfolio, team, rules (app.js)
+public/app.html    the app: onboarding, bot, signals, trades, bot log, team, rules (app.js)
+public/docs/*.mdx  the docs, rendered by public/docs.html
 public/hl.js       Hyperliquid signing and orders, loaded only in live mode
 public/common.js   shared formatting, signal cards, chart
 public/ui.css      design system: ink on paper, colour only with meaning
@@ -138,6 +156,8 @@ dev.js             local server running the same handlers as Vercel
 - The bot runs while the app is open in a browser tab. Nothing runs on our server with your keys.
 - Live auto-trading covers Hyperliquid's main perp markets. Stock markets (HIP-3, like `xyz:NVDA`) open on Hyperliquid in one tap.
 - Good traders post a few calls a week, so the bot is patient by design.
+- The time machine is in-sample (the team is picked on the same 90 days), so it's a best case. The race is the fair test.
+- Hyperliquid testnet only accepts a trading key from a funded account, and its faucet only funds addresses that have used mainnet. Without that, use practice mode or a small mainnet deposit.
 
 **Not financial advice.** Tawam shows what public traders did and how those calls performed. Past results don't promise future ones. Start in practice mode.
 

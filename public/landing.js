@@ -35,6 +35,22 @@
         </div>` +
         `<p class="small muted" style="margin:0">${g.names.map(esc).join(" · ")}</p>`;
     };
+    const rb = r.robust;
+    if (rb) {
+      const T = rb.tests.length;
+      $("#raceRobust").innerHTML = `<b>Tested ${T} ways:</b> the Tawam team beat the leaderboard stars in <b class="g">${rb.beatStars} of ${T}</b>. <a href="#robust">See all ${T}</a>`;
+      const cell = (g, best) => `<td class="${g.end >= 1000 ? "g" : "r"}"${best ? ' style="font-weight:700"' : ""}>${usd(g.end)} <span class="muted small">· ${g.winRate}% won</span></td>`;
+      $("#robust").innerHTML = `<h3>One test can be luck. So we ran seven.</h3>
+        <p class="small muted" style="margin:0 0 12px">Each row moves the line between “picking” data and “scoring” data. $1,000 each, real Centaur trades. The market fell over this period, so every group lost money in most tests. What matters is which group lost less and won more often.</p>
+        <div style="overflow-x:auto"><table class="pos"><thead><tr><th>Picked on first</th><th>Tawam team</th><th>Leaderboard stars</th><th>Everyone</th></tr></thead><tbody>${rb.tests
+          .map((t) => { const top = Math.max(t.team.end, t.stars.end, t.everyone.end); return `<tr><td>${t.split}% of the data</td>${cell(t.team, t.team.end === top)}${cell(t.stars, t.stars.end === top)}${cell(t.everyone, t.everyone.end === top)}</tr>`; })
+          .join("")}</tbody></table></div>
+        <div class="stats s3" style="margin-top:14px">
+          <div class="stat" style="padding:12px"><div class="n g" style="font-size:26px;margin:0 0 4px">${rb.beatStars} / ${T}</div><p class="small" style="margin:0">beat the leaderboard stars</p></div>
+          <div class="stat" style="padding:12px"><div class="n g" style="font-size:26px;margin:0 0 4px">${rb.wonMoreOften} / ${T}</div><p class="small" style="margin:0">won more often than stars and everyone</p></div>
+          <div class="stat" style="padding:12px"><div class="n" style="font-size:26px;margin:0 0 4px">${rb.inProfit} / ${T}</div><p class="small" style="margin:0">ended in profit, in a falling market</p></div>
+        </div>`;
+    }
     proof(r.team, "#proofTeam");
     proof(r.stars, "#proofStars");
 

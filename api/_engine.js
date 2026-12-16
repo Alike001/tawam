@@ -191,6 +191,27 @@ export function race(h) {
     everyone: { ...score("all", ev), equity: equity("all", ev, cut, end) },
     firstCalls: score("all", ev, (r) => r.first),
     copies: score("all", ev, (r) => !r.first),
+    robust: robust(h, end),
+  };
+}
+
+// The same race with seven different pick/score split points, so one lucky split can't carry the result.
+export function robust(h, end) {
+  const tests = [0.4, 0.45, 0.48, 0.5, 0.52, 0.55, 0.6].map((frac) => {
+    const cut = h.from + (end - h.from) * frac;
+    const st = traderStats(h.rows.filter((r) => r.at + 7 * DAY < cut));
+    const ev = h.rows.filter((r) => r.at >= cut && r.at < end);
+    const team = pickTeam(st, TEAM_SIZE, cut).map((s) => s.t), stars = pickStars(st, TEAM_SIZE, cut).map((s) => s.t);
+    const g = (ids) => ({ end: equity(ids, ev, cut, end).end, winRate: score(ids, ev).winRate });
+    return { split: Math.round(frac * 100), pickedTo: cut, team: g(team), stars: g(stars), everyone: g("all") };
+  });
+  const n = (f) => tests.filter(f).length;
+  return {
+    tests,
+    beatStars: n((t) => t.team.end > t.stars.end),
+    beatEveryone: n((t) => t.team.end > t.everyone.end),
+    wonMoreOften: n((t) => t.team.winRate > t.stars.winRate && t.team.winRate > t.everyone.winRate),
+    inProfit: n((t) => t.team.end > 1000),
   };
 }
 

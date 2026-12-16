@@ -294,3 +294,5 @@ details.more[open] summary::after { content: "–"; }
 .lsteps p { margin: 0 0 10px; font-size: 14.5px; color: var(--ink2); }
 .lsteps p:last-child { margin-bottom: 0; }
 .lsteps .btns { display: flex; gap: 8px; flex-wrap: wrap; }
+html:has(#ob:not([hidden])) { scroll-padding-bottom: 110px; }
+@media (max-width: 440px) { .tabs { gap: 0; } .tabs button { padding: 0 7px; font-size: 14.5px; } .tabs .cnt { margin-left: 4px; } }
