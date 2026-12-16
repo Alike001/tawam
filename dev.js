@@ -19,6 +19,7 @@ const routes = {
   "/api/team": (await import("./api/team.js")).default,
   "/api/signals": (await import("./api/signals.js")).default,
   "/api/prices": (await import("./api/prices.js")).default,
+  "/api/replay": (await import("./api/replay.js")).default,
 };
 const types = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".png": "image/png", ".ico": "image/x-icon", ".json": "application/json" };
 const PORT = Number(process.env.PORT || 3000);

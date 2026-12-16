@@ -60,6 +60,27 @@ export function allOpenPositions() {
   });
 }
 
+// Open positions for a few assets only, one parallel request per asset (about 1s).
+export async function openForAssets(assetIds) {
+  const ids = [...new Set(assetIds)].filter(Boolean);
+  const per = await Promise.all(
+    ids.map((a) =>
+      cached(`open:${a}`, 2 * 60 * 1000, async () => {
+        const rows = [];
+        let cursor;
+        for (let page = 0; page < 10; page++) {
+          const d = await api("/positions/open", { assetIds: a, limit: 200, cursor });
+          rows.push(...d.results);
+          if (!d.meta?.hasMore) break;
+          cursor = d.meta.nextCursor;
+        }
+        return rows;
+      })
+    )
+  );
+  return { rows: per.flat(), at: new Date().toISOString() };
+}
+
 // traderId -> assetId -> latest open position on that asset
 function bookByTrader(rows) {
   const books = new Map();

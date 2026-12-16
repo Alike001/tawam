@@ -1,6 +1,6 @@
 // Tawam engine: picks a team of traders the way Centaur's own research says works
 // (win rate + independent bets + first calls), and proves it out of sample.
-import { api, cached, assetsById, tradersById, person, proofForPositions, allOpenPositions, round } from "./_lib.js";
+import { api, cached, assetsById, tradersById, person, proofForPositions, allOpenPositions, openForAssets, round } from "./_lib.js";
 
 const DAY = 864e5;
 const HISTORY_TTL = 20 * 60 * 1000;
@@ -250,13 +250,12 @@ export function hlCoin(markets, symbol) {
 
 // Live signals from a team: positions they opened recently, with everything needed to decide.
 export async function signals(ids, hours = 72) {
-  const openP = allOpenPositions(); // start both big reads at once
   const marketsP = hlMarkets();
   const h = await history();
   const since = Date.now() - hours * DAY / 24;
   const set = new Set(ids);
   const recent = h.rows.filter((r) => set.has(r.t) && r.at >= since).sort((a, b) => b.at - a.at).slice(0, 60);
-  const [open, markets] = await Promise.all([openP, marketsP]);
+  const [open, markets] = await Promise.all([openForAssets(recent.map((r) => r.a)), marketsP]);
   const openById = new Map(open.rows.map((p) => [p.id, p]));
   // latest Centaur price per asset, used for P&L
   const priceByAsset = new Map();
@@ -318,7 +317,7 @@ export async function signals(ids, hours = 72) {
 
 // Latest Centaur price per asset (for paper P&L and stop losses).
 export async function prices(assetIds) {
-  const open = await allOpenPositions();
+  const open = await openForAssets(assetIds);
   const want = new Set(assetIds);
   const out = {};
   for (const p of open.rows) {
@@ -329,4 +328,47 @@ export async function prices(assetIds) {
   const res = {};
   for (const [k, v] of Object.entries(out)) res[k] = v.price;
   return { asOf: open.at, prices: res };
+}
+
+// Time machine: what a bot with these rules would have done on this team's real calls.
+// Each copied trade is held 7 days, or closed early at your stop loss / take profit if the
+// 1-day or 7-day price had passed it (an estimate: we only know prices at those two points).
+export function replay(rows, ids, rules, days = 60) {
+  const DAYMS = DAY;
+  const set = new Set(ids);
+  const now = Math.max(...rows.map((r) => r.at));
+  const from = now - days * DAYMS;
+  const trades = rows
+    .filter((r) => set.has(r.t) && r.at >= from && r.r7 != null)
+    .filter((r) => rules.dir === "both" || r.d === rules.dir)
+    .filter((r) => !rules.firstOnly || r.first)
+    .sort((a, b) => a.at - b.at);
+  let eq = 10000, peak = 10000, worst = 0, wins = 0;
+  const curve = [[from, 10000]];
+  const out = [];
+  for (const r of trades) {
+    let ret = r.r7, how = "held 7 days";
+    if (rules.sl && ((r.r1 != null && r.r1 <= -rules.sl) || r.r7 <= -rules.sl)) { ret = -rules.sl; how = "stop loss"; }
+    else if (rules.tp && ((r.r1 != null && r.r1 >= rules.tp) || r.r7 >= rules.tp)) { ret = rules.tp; how = "take profit"; }
+    const size = (eq * rules.sizePct) / 100;
+    const pnl = (size * ret) / 100;
+    eq += pnl;
+    if (pnl > 0) wins++;
+    peak = Math.max(peak, eq);
+    worst = Math.min(worst, (eq - peak) / peak);
+    curve.push([r.at, Math.round(eq * 100) / 100]);
+    out.push({ t: r.t, a: r.a, d: r.d, at: r.at, ret: round(ret), pnl: Math.round(pnl * 100) / 100, how, first: r.first });
+  }
+  return {
+    days, from, to: now, trades: out.length,
+    winRate: out.length ? round((wins / out.length) * 100) : null,
+    end: Math.round(eq * 100) / 100,
+    change: round((eq / 10000 - 1) * 100),
+    worstDrop: round(worst * 100),
+    stops: out.filter((x) => x.how === "stop loss").length,
+    targets: out.filter((x) => x.how === "take profit").length,
+    curve,
+    best: [...out].sort((a, b) => b.pnl - a.pnl).slice(0, 3),
+    worstTrades: [...out].sort((a, b) => a.pnl - b.pnl).slice(0, 3),
+  };
 }

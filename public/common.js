@@ -139,5 +139,39 @@
     toast._t = setTimeout(() => (t.hidden = true), ms);
   }
 
-  window.T = { esc, $, get, ago, hoursOld, price, pct, usd, signed, date, logo, avatar, handle, platform, hlUrl, signalCard, traderCard, raceChart, toast };
+  // In-page dialog (no browser pop-ups). Resolves with the chosen action's value.
+  function modal({ title, body, actions = [{ label: "OK", value: true }] }) {
+    return new Promise((resolve) => {
+      const back = document.createElement("div");
+      back.className = "modal-back";
+      back.innerHTML = `<div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle"><h2 id="mTitle">${esc(title)}</h2><div class="mbody">${body || ""}</div><div class="acts">${actions
+        .map((a, i) => `<button class="btn ${a.kind || ""}" data-i="${i}">${esc(a.label)}</button>`)
+        .join("")}</div></div>`;
+      const done = (v) => { back.remove(); document.removeEventListener("keydown", onKey); resolve(v); };
+      const onKey = (e) => e.key === "Escape" && done(null);
+      back.addEventListener("click", (e) => {
+        if (e.target === back) return done(null);
+        const b = e.target.closest("[data-i]");
+        if (b) done(actions[Number(b.dataset.i)].value);
+      });
+      document.addEventListener("keydown", onKey);
+      document.body.appendChild(back);
+      back.querySelector(".acts .btn:last-child")?.focus();
+    });
+  }
+
+  // Tiny line chart for an equity history: [[t, value], ...]
+  function spark(el, pts, base) {
+    if (!el) return;
+    if (!pts || pts.length < 2) { el.innerHTML = ""; return; }
+    const W = 260, H = 56;
+    const xs = pts.map((p) => p[0]), ys = pts.map((p) => p[1]).concat(base ?? []);
+    const x0 = Math.min(...xs), x1 = Math.max(...xs), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const X = (x) => ((x - x0) / (x1 - x0 || 1)) * (W - 4) + 2, Y = (y) => H - 3 - ((y - y0) / (y1 - y0 || 1)) * (H - 6);
+    const up = pts.at(-1)[1] >= (base ?? pts[0][1]);
+    const d = pts.map((p, i) => `${i ? "L" : "M"}${X(p[0]).toFixed(1)},${Y(p[1]).toFixed(1)}`).join("");
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none">${base != null ? `<line x1="0" x2="${W}" y1="${Y(base)}" y2="${Y(base)}" stroke="#dcd4c3" stroke-dasharray="3 3"/>` : ""}<path d="${d}" fill="none" stroke="${up ? "#146c43" : "#b3261e"}" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>`;
+  }
+
+  window.T = { esc, $, get, ago, hoursOld, price, pct, usd, signed, date, logo, avatar, handle, platform, hlUrl, signalCard, traderCard, raceChart, toast, modal, spark };
 })();

@@ -1,0 +1,35 @@
+---
+title: API for bots and agents
+description: Every Tawam feature as open JSON.
+---
+
+# API for bots and agents
+
+All endpoints are `GET`, return JSON, allow any origin, and are cached at the edge. Base URL: `https://tawam.vercel.app`.
+
+| Endpoint | Returns |
+|---|---|
+| `/api/team` | Today's team, leaderboard stars, the bench, and the out-of-sample race |
+| `/api/team?ids=608,3154` | Stats, past-90-day score and same-bet check for any team |
+| `/api/signals?ids=608,3154&hours=24` | Recent calls: first-call flag, crowd on each side, Hyperliquid market, source post |
+| `/api/replay?ids=608,3154&dir=both&first=0&sl=8&tp=0&size=2&days=60` | Time machine for any team and rules |
+| `/api/prices?assets=1,822` | Latest Centaur price per asset |
+| `/api/match?p=BTC:long,NVDA:long` | Your trading twin and nemesis |
+| `/api/traders?q=ansem` | Find a tracked trader |
+
+## Example: alert an agent on first calls
+
+```js
+const r = await fetch("https://tawam.vercel.app/api/signals?hours=6").then((r) => r.json());
+for (const s of r.signals.filter((s) => s.first && s.open)) {
+  console.log(`${s.trader.name} ${s.direction} ${s.asset.symbol} @ ${s.price} · ${s.proof?.url}`);
+}
+```
+
+## Run your own copy
+
+```bash
+git clone https://github.com/Alike001/tawam.git && cd tawam
+cp .env.example .env   # CENTAUR_API_KEY=...
+npm run dev            # http://localhost:3000, no dependencies
+```

@@ -1,0 +1,51 @@
+---
+title: How the team is picked
+description: The method, step by step, with the code.
+---
+
+# How the team is picked
+
+Everything here runs in [`api/_engine.js`](https://github.com/Alike001/tawam/blob/main/api/_engine.js), on live Centaur data, every 20 minutes.
+
+## 1. Read 90 days of trades
+
+`POST /v2/positions/query` with `fixedWindows: ["1D","7D","30D"]` returns every position opened in the last 90 days (about 6,000) with its fixed returns. Tawam reads it in 8 parallel time slices in about 3 seconds.
+
+## 2. Score every trader
+
+A trade **wins** if it was up 7 days after the call. Losses always count.
+
+To stop tiny samples topping the list, Tawam uses a **fair win rate**:
+
+```
+fair win rate = (wins + 5) / (scored trades + 10)
+```
+
+Three lucky wins out of three gives 53%, not 100%. A trader needs **8+ scored trades** and **a trade in the last 14 days** (quiet accounts send no signals).
+
+## 3. Mark first calls
+
+A trade is a **first call** if no other tracked trader opened the same asset in the same direction in the 24 hours before. Otherwise it's a **copy of** whoever did. Each trader gets a first-call rate, and ranking adds a bonus for it.
+
+## 4. Keep the bets independent
+
+Walking down the ranking, a trader joins only if their bets (asset + direction) overlap **less than 25%** with every teammate's. Two traders making the same bets are really one bet: this is the "superteam" rule from Centaur's research.
+
+## 5. Prove it out of sample
+
+The race picks both teams on the **first half** of the window and scores them only on the **second half**:
+
+- **Tawam team:** steps 2–4.
+- **Leaderboard stars:** best average return, like most apps.
+- **Everyone:** every tracked trader.
+
+Each group starts with $1,000; each week the money is split across that group's new trades, held 7 days. Same budget for every group, so groups of any size compare fairly.
+
+## Where Centaur's research comes in
+
+| Centaur post | Used for |
+|---|---|
+| [What is a leaderboard actually worth?](https://www.centaur.io/blog/what-is-a-leaderboard-actually-worth) | Picking on win rate + independence, not returns |
+| [Great trading ideas should be stolen](https://www.centaur.io/blog/great-trading-ideas-should-be-stolen) | First calls, and the 6-hour freshness rule |
+| [How to evaluate a trader's public track record](https://www.centaur.io/blog/how-to-evaluate-a-traders-public-track-record) | Losses count, minimum samples, quiet accounts |
+| [The take is not the trade](https://www.centaur.io/blog/the-take-is-not-the-trade) | Same-bet warning |

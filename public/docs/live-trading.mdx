@@ -1,0 +1,36 @@
+---
+title: Live trading on Hyperliquid
+description: How live mode works, and why Hyperliquid.
+---
+
+# Live trading on Hyperliquid
+
+## Why Hyperliquid?
+
+- **Centaur's challenge names it.** The builder challenge suggests "a front-end on Hyperliquid" and a copy-trade bot with your own risk rules.
+- **It lists what Centaur's traders trade.** About 235 crypto markets plus 150+ stocks and commodities (via HIP-3, e.g. `xyz:NVDA`), so almost every call has a market.
+- **No account, no KYC.** A wallet is enough, so anyone can try it.
+- **Safe keys.** Hyperliquid supports *trading keys* (API wallets) that can trade but **cannot withdraw**.
+- **Open API from the browser.** Orders go straight from your browser to Hyperliquid, so Tawam's server never touches keys or funds.
+
+## Set it up (3 steps)
+
+Open the app, press **Live** at the top left (or choose *Live on Hyperliquid* in onboarding):
+
+1. **Connect your wallet** (MetaMask, Rabby…). Tawam only reads your address.
+2. **Have USDC on Hyperliquid.** Tawam checks your balance first, because Hyperliquid only accepts a trading key from a funded account.
+   - **Testnet:** claim free test USDC from the [testnet faucet](https://app.hyperliquid-testnet.xyz/drip). Hyperliquid gives it only to addresses that have used mainnet once.
+   - **Mainnet:** deposit USDC on [app.hyperliquid.xyz](https://app.hyperliquid.xyz). Each order needs at least $10.
+3. **Approve a trading key.** One signature, no gas. The key is created and kept in your browser.
+
+## What happens on each order
+
+- Market order (immediate-or-cancel, 3% slippage cap), sized at your rule's % of account value.
+- Stop loss and take profit go **with** the entry as reduce-only trigger orders.
+- Signed in your browser with the trading key (EIP-712, as in Hyperliquid's own SDK). Tested against Hyperliquid testnet: the exchange recovers exactly the key's address.
+
+Stock markets (HIP-3) open on Hyperliquid in one tap rather than automatically.
+
+## Revoke access
+
+On Hyperliquid, open **More → API** and remove the "Tawam" key. Or press **Start over** in Tawam to delete it from your browser.

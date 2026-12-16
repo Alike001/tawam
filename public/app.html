@@ -3,106 +3,136 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tawam app: your team, your rules</title>
-<meta name="description" content="Build a team of proven traders from X and Telegram and copy their fresh calls with your rules. Practice with no wallet or trade live on Hyperliquid.">
+<title>Tawam app: your team, your rules, your bot</title>
+<meta name="description" content="Build a team of proven traders from X and Telegram and let a bot copy their fresh calls with your rules. Practice with no wallet or trade live on Hyperliquid.">
 <meta name="theme-color" content="#f5f1e8">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="/ui.css">
 </head>
-<body>
+<body class="app">
 <header class="top"><div class="wrap">
   <a class="brand" href="/" aria-label="Tawam home"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="12" cy="16" r="8.5" fill="none" stroke="#15130e" stroke-width="2.6"/><circle cx="20" cy="16" r="8.5" fill="none" stroke="#146c43" stroke-width="2.6"/></svg>Tawam</a>
   <nav>
-    <a class="hide-m" href="/#how">How it works</a>
+    <a class="hide-m" href="/">Home</a>
     <a class="hide-m" href="/twin.html">Twin finder</a>
-    <button class="link small" id="restart" hidden>Start over</button>
+    <a href="/docs.html">Docs</a>
   </nav>
 </div></header>
 
 <main class="wrap">
   <div id="boot" class="ob"><div class="skeleton" style="height:28px;width:60%;margin-bottom:14px"></div><div class="skeleton" style="height:340px"></div><p class="muted small" id="bootMsg">Reading 90 days of trades from Centaur…</p></div>
 
-  <!-- Onboarding -->
-  <div id="ob" class="ob" hidden>
-    <div class="progress" aria-hidden="true"><i></i><i></i><i></i></div>
+  <!-- ========== Onboarding ========== -->
+  <div id="ob" hidden>
+    <div class="ob">
+      <div class="progress" aria-hidden="true"><i></i><i></i><i></i></div>
 
-    <div data-step="1">
-      <span class="eyebrow">Step 1 of 3</span>
-      <h1>Meet your team</h1>
-      <p class="lede" id="teamLede">Picked from live data: high win rates, many first calls, and no two making the same bets.</p>
-      <div class="tlist" id="obTeam"></div>
-      <div id="obSame" style="margin-top:12px"></div>
-      <details style="margin-top:8px"><summary>Add more traders</summary><div class="tlist" id="obBench" style="margin-top:12px"></div></details>
-      <div class="nav"><button class="btn ghost" id="quick">Use recommended setup</button><button class="btn" data-next>Next: your rules →</button></div>
-    </div>
-
-    <div data-step="2" hidden>
-      <span class="eyebrow">Step 2 of 3</span>
-      <h1>Set your rules</h1>
-      <p class="lede">Your bot only copies calls that pass every rule. You can change these any time.</p>
-      <div id="obRules"></div>
-      <div class="nav"><button class="btn ghost" data-back>← Back</button><button class="btn" data-next>Next: how to run →</button></div>
-    </div>
-
-    <div data-step="3" hidden>
-      <span class="eyebrow">Step 3 of 3</span>
-      <h1>How do you want to run it?</h1>
-      <p class="lede">Start in practice. Switch to live whenever you’re ready.</p>
-      <div class="choice" id="modeChoice">
-        <button type="button" data-mode="practice" aria-pressed="true"><span class="pill first">Recommended · no wallet</span><h3>Practice</h3><p>$10,000 of practice money, live prices, saved in this browser. Nothing to connect.</p></button>
-        <button type="button" data-mode="live" aria-pressed="false"><span class="pill">Your wallet</span><h3>Live on Hyperliquid</h3><p>Real orders from your own account. You approve a trading key that can’t withdraw.</p></button>
+      <div data-step="1">
+        <span class="eyebrow">Step 1 of 3 · Pick traders</span>
+        <h1>Meet your team</h1>
+        <p class="lede" id="teamLede">Picked from live data: high win rates, many first calls, and no two making the same bets.</p>
+        <div id="obSame" style="margin-bottom:12px"></div>
+        <div class="tlist" id="obTeam"></div>
+        <details class="more"><summary>Add more traders <span class="muted small">(the next best, ranked the same way)</span></summary><div class="tlist" id="obBench" style="margin-top:12px"></div></details>
       </div>
-      <div id="liveSetup" hidden style="margin-top:16px"></div>
-      <div class="nav"><button class="btn ghost" data-back>← Back</button><button class="btn go" id="start">Start my bot</button></div>
+
+      <div data-step="2" hidden>
+        <span class="eyebrow">Step 2 of 3 · Set rules</span>
+        <h1>Set your rules</h1>
+        <p class="lede">Your bot only copies calls that pass every rule. The time machine shows what these rules would have done.</p>
+        <div class="rules-grid">
+          <div id="obRules"></div>
+          <aside><div id="obMachine" class="card machine"></div></aside>
+        </div>
+      </div>
+
+      <div data-step="3" hidden>
+        <span class="eyebrow">Step 3 of 3 · Run it</span>
+        <h1>How should your bot trade?</h1>
+        <p class="lede">Start in practice. You can switch to live any time from the top of the app.</p>
+        <div class="choice" id="modeChoice">
+          <button type="button" data-mode="practice" aria-pressed="true"><span class="pill first">Recommended · no wallet</span><h3>Practice</h3><p>$10,000 of practice money and live prices. Saved in this browser. Nothing to connect.</p></button>
+          <button type="button" data-mode="live" aria-pressed="false"><span class="pill">Your own wallet</span><h3>Live on Hyperliquid</h3><p>Real orders from your Hyperliquid account. You approve a trading key that can’t withdraw.</p></button>
+        </div>
+        <div id="obLive" hidden style="margin-top:16px"></div>
+      </div>
     </div>
+    <div class="obbar"><div class="wrap obbar-in">
+      <button class="btn ghost" id="obBack">← Back</button>
+      <span class="obhint small" id="obHint"></span>
+      <button class="btn" id="obNext">Next: your rules →</button>
+    </div></div>
   </div>
 
-  <!-- Dashboard -->
+  <!-- ========== Dashboard ========== -->
   <div id="dash" hidden>
-    <div class="appbar">
-      <span class="mode" id="modePill"></span>
-      <div class="bal"><div class="v" id="equity">$10,000</div><div class="d" id="pnl"></div></div>
+    <div class="dash-top">
+      <div class="card acct">
+        <div class="acct-head">
+          <div class="seg seg-sm" role="group" aria-label="Trading mode">
+            <button data-setmode="practice" aria-pressed="true">Practice</button>
+            <button data-setmode="live" aria-pressed="false">Live</button>
+          </div>
+          <span class="small muted" id="acctSub"></span>
+        </div>
+        <div class="acct-body">
+          <div><div class="v" id="equity">$10,000</div><div class="d" id="pnl"></div></div>
+          <div id="spark" class="spark" aria-hidden="true"></div>
+        </div>
+      </div>
+      <div class="card bot">
+        <div class="bot-head"><span class="dot" id="botDot"></span><b id="botText">Bot is running</b></div>
+        <p class="small" id="botSub" style="margin:4px 0 12px">Checking your team’s calls…</p>
+        <div class="bot-acts">
+          <button class="btn sm" id="botBtn">Pause bot</button>
+          <button class="btn ghost sm" id="checkNow">Check now</button>
+          <button class="btn ghost sm" id="alertBtn" aria-pressed="false">🔔 Alerts off</button>
+        </div>
+      </div>
     </div>
-    <div class="botbar" id="botbar">
-      <div class="state"><span class="dot" id="botDot"></span><span id="botText">Bot is running</span></div>
-      <span class="muted small" id="botSub"></span>
-      <button class="btn ghost sm" id="alertBtn" aria-pressed="false">🔔 Get alerts</button>
-      <button class="btn sm" id="botBtn">Pause bot</button>
-    </div>
+
     <div class="tabs" role="tablist">
       <button role="tab" data-tab="signals" aria-selected="true">Signals<span class="cnt" id="cSig">0</span></button>
       <button role="tab" data-tab="portfolio" aria-selected="false">Portfolio<span class="cnt" id="cPos">0</span></button>
+      <button role="tab" data-tab="activity" aria-selected="false">Bot log</button>
       <button role="tab" data-tab="team" aria-selected="false">Team</button>
       <button role="tab" data-tab="rules" aria-selected="false">Rules</button>
     </div>
 
-    <section data-panel="signals" style="padding:0">
-      <div class="seg" id="sigFilter" style="margin-bottom:14px"><button aria-pressed="true" data-f="pass">Passing your rules</button><button aria-pressed="false" data-f="all">All recent calls</button></div>
+    <section data-panel="signals" class="panel">
+      <div class="seg" id="sigFilter" style="margin-bottom:14px"><button aria-pressed="true" data-f="pass">Ready to copy</button><button aria-pressed="false" data-f="all">All recent calls</button></div>
       <div class="sigs" id="sigList"></div>
     </section>
-    <section data-panel="portfolio" hidden style="padding:0">
-      <div class="stats s4" id="pfStats" style="margin-bottom:16px"></div>
-      <h3>Open trades</h3><div id="pfOpen" style="margin:8px 0 24px"></div>
+    <section data-panel="portfolio" class="panel" hidden>
+      <div class="stats s4" id="pfStats" style="margin-bottom:18px"></div>
+      <h3>Open trades</h3><div id="pfOpen" style="margin:8px 0 26px"></div>
       <h3>Closed trades</h3><div id="pfClosed" style="margin-top:8px"></div>
       <p style="margin-top:20px" id="pfReset"></p>
     </section>
-    <section data-panel="team" hidden style="padding:0">
+    <section data-panel="activity" class="panel" hidden>
+      <p class="small muted" style="margin:0 0 12px">Everything your bot did, newest first. It runs while this tab is open.</p>
+      <ol class="log" id="log"></ol>
+    </section>
+    <section data-panel="team" class="panel" hidden>
       <div id="teamStats" style="margin-bottom:16px"></div>
+      <div id="teamSame" style="margin-bottom:12px"></div>
       <div class="tlist" id="teamList"></div>
-      <div id="teamSame" style="margin-top:12px"></div>
-      <details style="margin-top:8px"><summary>Add more traders</summary><div class="tlist" id="teamBench" style="margin-top:12px"></div></details>
+      <details class="more"><summary>Add more traders</summary><div class="tlist" id="teamBench" style="margin-top:12px"></div></details>
       <p style="margin-top:16px"><button class="btn ghost sm" id="teamReset">Reset to Tawam’s pick</button></p>
     </section>
-    <section data-panel="rules" hidden style="padding:0">
-      <div id="dashRules"></div>
-      <div id="dashMode" style="margin-top:22px"></div>
+    <section data-panel="rules" class="panel" hidden>
+      <div class="rules-grid">
+        <div id="dashRules"></div>
+        <aside><div id="dashMachine" class="card machine"></div></aside>
+      </div>
+      <div class="danger"><h3>Start over</h3><p class="small muted">Clears your team, rules, practice trades and bot log from this browser.</p><button class="btn stop sm" id="restart">Start over</button></div>
     </section>
   </div>
 </main>
 
 <footer class="foot"><div class="wrap">
   <span>Data from <a href="https://www.centaur.io" target="_blank" rel="noopener">Centaur</a>. Not financial advice. Practice before you trade live.</span>
-  <span><a href="https://github.com/Alike001/tawam" target="_blank" rel="noopener">GitHub</a></span>
+  <span><a href="/docs.html">Docs</a> · <a href="https://github.com/Alike001/tawam" target="_blank" rel="noopener">GitHub</a></span>
 </div></footer>
 
 <script src="/common.js"></script>
